@@ -443,7 +443,7 @@
     $("rwm-hide").onclick = function () { if (!confirm("Ẩn “" + w.name + "” khỏi danh sách đổi quà?")) return; SB.from("rewards").update({ active: false }).eq("id", w.id).then(function () { toast("Đã ẩn"); close(); loadQuest(); }); };
   }
   // ================= 🔥 ĐẤU TRƯỜNG (thi đua phòng, số lấy từ leaderboard_daily kind=phong) =================
-  // Sửa kèo ở ARENA: duel = 2 phòng đọ doanh thu, ms = mốc từng phòng. Hết hạn 3 ngày thì tự ẩn.
+  // Sửa kèo ở ARENA: duel = 2 phòng đọ doanh thu, ms = mốc từng phòng. Hết hạn (end) là tự ẩn.
   var ARENA = { title: "ĐẤU TRƯỜNG THÁNG 11", end: "2026-11-30T23:59:59+07:00", endTxt: "23:59 · 30/11", duel: [2, 5], ms: [{ f: 1, goal: 600e6, ic: "🚀" }, { f: 3, goal: 500e6, ic: "⚡" }, { f: 4, goal: 200e6, ic: "🎯" }] };
   var AR_CSS = [
     "#hub-arena .td{position:relative;border-radius:16px;padding:10px 11px;overflow:hidden;color:#fff;border:1.5px solid #ff7a1a;background:radial-gradient(120% 80% at 50% 110%,#7a1d00 0%,#2a0d02 45%,#140803 100%);animation:arB 2.2s ease-in-out infinite}",
@@ -484,7 +484,7 @@
   function renderArena(rows, d) {
     var el = $("hub-arena"); if (!el) return;
     var END = Date.parse(ARENA.end);
-    if (Date.now() > END + 3 * 864e5) { el.style.display = "none"; return; }
+    if (Date.now() > END) { el.style.display = "none"; return; } // hết hạn là ẩn ngay
     if (!$("ar-css")) { var st = document.createElement("style"); st.id = "ar-css"; st.textContent = AR_CSS; document.head.appendChild(st); }
     function fnb(x) { var m = String((x.name || "") + " " + (x.dept || "")).match(/FNB\s*(\d+)/i); return m ? +m[1] : null; }
     function pick(L) { var o = {}; L.forEach(function (x) { var k = fnb(x); if (k != null && o[k] == null) o[k] = Number(x.value) || 0; }); return o; }
