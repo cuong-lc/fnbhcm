@@ -485,7 +485,6 @@
     var el = $("hub-arena"); if (!el) return;
     var END = Date.parse(ARENA.end);
     if (Date.now() > END + 3 * 864e5) { el.style.display = "none"; return; }
-    var lp = $("lb-phong-in"); if (lp) lp.style.display = "none"; // tạm ẩn Top phòng khi có Đấu trường
     if (!$("ar-css")) { var st = document.createElement("style"); st.id = "ar-css"; st.textContent = AR_CSS; document.head.appendChild(st); }
     function fnb(x) { var m = String((x.name || "") + " " + (x.dept || "")).match(/FNB\s*(\d+)/i); return m ? +m[1] : null; }
     function pick(L) { var o = {}; L.forEach(function (x) { var k = fnb(x); if (k != null && o[k] == null) o[k] = Number(x.value) || 0; }); return o; }
