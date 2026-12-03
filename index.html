@@ -98,9 +98,11 @@
       var sb=window.SB; var prof=window.CLF_PROFILE||{};
       if(!sb || (prof.level!=='c3' && prof.level!=='c4')) { var s=document.getElementById('mgmt'); if(s) s.style.display='none'; return; }
       var meEmail=(window.CLF_USER&&CLF_USER.email||'').toLowerCase();
+      // Supabase trả tối đa 1000 dòng/lần → tải theo trang cho đủ
+      var allProg=[]; function progPage(f){ return sb.from('progress').select('email,item_key,done,updated_at').order('user_id').order('item_key').range(f,f+999).then(function(r){ if(r.error) return r; allProg=allProg.concat(r.data||[]); return (r.data||[]).length===1000? progPage(f+1000) : {data:allProg}; }); }
       Promise.all([
         sb.from('role_assignments').select('email,full_name,level,dept'),
-        sb.from('progress').select('email,item_key,done,updated_at'),
+        progPage(0),
         sb.from('competencies').select('id,name,domain,sort').order('sort'),
         sb.from('checklist_items').select('id').eq('level','c1')
       ]).then(function(r){
@@ -114,7 +116,7 @@
         function domScore(e,dom){ var cs=byDom[dom],s=0; cs.forEach(function(c){s+=compScore(e,c);}); return cs.length?s/cs.length:0; }
         function overall(e){ var s=0; domOrder.forEach(function(dom){s+=domScore(e,dom);}); return domOrder.length?s/domOrder.length:0; }
 
-        var sales=people.filter(function(p){ return (p.dept||'')!==CENTER_DEPT && p.email; });
+        var sales=people.filter(function(p){ return /^Phòng/.test(p.dept||'') && p.email; });
         sales.forEach(function(p){ p._e=(p.email||'').toLowerCase(); p._ov=overall(p._e); p._last=lastBy[p._e]||0; });
         var depts=[]; sales.forEach(function(p){ if(depts.indexOf(p.dept)<0)depts.push(p.dept); }); depts.sort();
         var isCenter=(prof.level==='c4');

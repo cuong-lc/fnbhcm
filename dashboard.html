@@ -72,13 +72,29 @@
 <script>
   var sb = supabase.createClient(SUPA.URL, SUPA.ANON_KEY);
   if(new URLSearchParams(location.search).get('embed')){ var _st=document.createElement('style'); _st.textContent='header.h{display:none}.wrap{padding-top:4px!important}'; document.head.appendChild(_st); }
-  var PHONG_TARGET = 500000000;            // chuẩn doanh thu cả phòng / tháng
+  var PHONG_TARGET = 500000000;            // dùng cho các tháng cũ chưa có mục tiêu trong bảng dept_targets
   var STD = { tpMin:3, key3:2, star2:5 };  // chuẩn nhân sự: TP>=3 sao, >=2 người >=3 sao, >=5 người >=2 sao
   var LV={c0:'Thử việc',c1:'Nhân viên',c2:'Chuyên gia',c3:'Trưởng phòng',c4:'Giám đốc Trung tâm'};
   var DATA={}, ME=null, MYLEVEL='c1', MYDEPT='', charts=[];
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function vnd(n){ n=Number(n)||0; return n.toLocaleString('vi-VN'); }
-  function short(n){ n=Number(n)||0; if(n>=1e9) return (n/1e9).toFixed(2).replace(/\.?0+$/,'')+' tỷ'; if(n>=1e6) return Math.round(n/1e6)+'tr'; return vnd(n); }
+  function short(n){ n=Number(n)||0; if(n>=1e9) return (n/1e9).toFixed(2).replace(/\.?0+$/,'')+' tỷ'; if(n>=1e7) return Math.round(n/1e6)+'tr'; if(n>=1e5) return (Math.round(n/1e5)/10).toString().replace('.',',')+'tr'; return vnd(n); }
+  // Supabase trả tối đa 1000 dòng/lần → tải theo trang cho đủ
+  function fetchAll(mk){ var all=[]; function go(f){ return mk().range(f,f+999).then(function(r){ if(r.error) return r; all=all.concat(r.data||[]); return (r.data||[]).length===1000? go(f+1000) : {data:all}; }); } return go(0); }
+  // Tháng đang chạy (giờ VN): không so với tháng trước đã đủ ngày, mà so với nhịp cần đạt tới hôm nay
+  function vnNow(){ return new Date(Date.now()+7*3600e3); }
+  function running(m){ return m===vnNow().toISOString().slice(0,7); }
+  function mlab(m){ return m? 'T'+parseInt(m.split('-')[1],10)+'/'+m.split('-')[0] : ''; }
+  function mlabs(ms){ return ms.map(function(m){ var t='T'+parseInt(m.split('-')[1],10)+'/'+m.slice(2,4); return running(m)?[t,'(đang chạy)']:t; }); }
+  function revSub(cur,prev,m,target){
+    if(!running(m)) return arrow(cur,prev);
+    var v=vnNow(), d=v.getUTCDate(), dim=new Date(Date.UTC(v.getUTCFullYear(),v.getUTCMonth()+1,0)).getUTCDate();
+    if(!target) return 'Đang chạy, tính đến '+d+'/'+(v.getUTCMonth()+1);
+    var pace=Math.round(cur/(target*d/dim)*100);
+    return 'Tính đến '+d+'/'+(v.getUTCMonth()+1)+' · <b style="color:'+(pace>=100?'#0a8a3a':'#9a6a00')+'">'+pace+'% nhịp cần đạt</b>';
+  }
+  // Mục tiêu phòng theo tháng; tháng đã đặt mục tiêu mà phòng không có → null
+  function targetOf(dept,m){ var t=DATA.targets[m]; return t? (t[dept]||null) : PHONG_TARGET; }
   function notAllowed(m){ document.getElementById('root').innerHTML='<div class="center"><h2>Không truy cập được</h2><p class="muted">'+esc(m)+'</p></div>'; }
   function clearCharts(){ charts.forEach(function(c){try{c.destroy();}catch(e){}}); charts=[]; }
   function postHeight(){ try{ if(window.parent && window.parent!==window){ window.parent.postMessage({clfHeight:Math.ceil(document.body.scrollHeight)},'*'); } }catch(e){} }
@@ -97,18 +113,20 @@
     var lvl='c1';
     Promise.all([
       sb.from('role_assignments').select('email,full_name,level,dept,joined'),
-      sb.from('progress').select('email,item_key,done'),
-      sb.from('revenues').select('email,period,amount,soft,hard,other,merchants,dept,renew'),
+      fetchAll(function(){ return sb.from('progress').select('email,item_key,done').eq('done',true).order('user_id').order('item_key'); }),
+      fetchAll(function(){ return sb.from('revenues').select('email,period,amount,soft,hard,other,merchants,dept,renew').order('period').order('email'); }),
       sb.from('checklist_items').select('id,part').eq('level',lvl).order('sort'),
       sb.from('staff_stars').select('email,stars'),
       sb.from('competencies').select('id,name,domain,sort').order('sort'),
-      sb.from('mentorships').select('mentor_email,mentee_name,status')
+      sb.from('mentorships').select('mentor_email,mentee_name,status'),
+      sb.from('dept_targets').select('period,dept,target')
     ]).then(function(res){
       for(var i=0;i<res.length;i++){ if(res[i].error && i<6){ notAllowed('Lỗi tải dữ liệu: '+res[i].error.message); return; } }
       DATA.people=res[0].data||[]; DATA.progress=res[1].data||[]; DATA.revenues=res[2].data||[];
       DATA.items=res[3].data||[]; DATA.stars={};
       (res[4].data||[]).forEach(function(x){ DATA.stars[x.email.toLowerCase()]=x.stars; });
       DATA.comps=res[5].data||[];
+      DATA.targets={}; (res[7].data||[]).forEach(function(t){ (DATA.targets[t.period]=DATA.targets[t.period]||{})[t.dept]=Number(t.target); });
       // doanh thu theo email + theo (dept,period)
       DATA.revByEmail={}; DATA.deptPeriod={};
       DATA.revenues.forEach(function(r){
@@ -158,10 +176,11 @@
     return (new Date(p.joined+'T00:00:00') > lim) ? 35000000 : 60000000; }
   function arrow(cur,prev){ if(!prev) return ''; var g=Math.round((cur-prev)/prev*100); return '<span style="color:'+(g>=0?'#0a8a3a':'#C0392B')+';font-weight:700">'+(g>=0?'▲ +':'▼ ')+g+'%</span> so tháng trước'; }
   function targetChart(canvas,type,labels,data,target,label,color,tlabel){
-    charts.push(new Chart(canvas,{data:{labels:labels,datasets:[
-      {type:type,label:label,data:data,borderColor:color,backgroundColor:type==='bar'?color:'rgba(212,169,76,.12)',fill:type!=='bar',tension:.3,pointRadius:4,pointBackgroundColor:color,borderRadius:6,order:2},
+    var run=type==='line' && running(labels[labels.length-1]), main=run? data.slice(0,-1).concat([null]) : data;
+    charts.push(new Chart(canvas,{data:{labels:mlabs(labels),datasets:[
+      {type:type,label:label,data:main,borderColor:color,backgroundColor:type==='bar'?color:'rgba(212,169,76,.12)',fill:type!=='bar',tension:.3,pointRadius:4,pointBackgroundColor:color,borderRadius:6,order:2},
       {type:'line',label:tlabel||'Chuẩn',data:target,borderColor:'#C0392B',borderDash:[6,5],borderWidth:2,pointRadius:0,fill:false,tension:0,order:1}
-    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+short(c.parsed.y);}}}},scales:{y:{beginAtZero:true,ticks:{callback:function(v){return short(v);}}}}}}));
+    ].concat(run?[{type:'line',label:'Tháng đang chạy',data:data.map(function(v,i){return i===data.length-1?v:null;}),borderColor:color,backgroundColor:'#fff',pointRadius:5,pointBorderWidth:2,showLine:false,order:0}]:[])},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+short(c.parsed.y);}}}},scales:{y:{beginAtZero:true,ticks:{callback:function(v){return short(v);}}}}}}));
   }
   function barChart(canvas,labels,data,label,colors){ charts.push(new Chart(canvas,{type:'bar',data:{labels:labels,datasets:[{label:label,data:data,backgroundColor:colors||'#D4A94C',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:function(v){return short(v);}}}}}})); }
 
@@ -409,7 +428,7 @@
     var S=saleExtras(email);
     el.innerHTML=''
       +'<div class="kpis">'
-      +'<div class="kpi"><div class="lab">Doanh thu tháng gần nhất</div><div class="val">'+short(rdata[rdata.length-1]||0)+'</div><div class="sub">'+arrow(rdata[rdata.length-1]||0, rdata[rdata.length-2]||0)+'<br>'+(function(){ var c=chuanOf(email, ms[ms.length-1]); var v=rdata[rdata.length-1]||0; return 'Chuẩn '+short(c)+' · <b style="color:'+(v>=c?'#0a8a3a':'#9a6a00')+'">'+Math.round(v/c*100)+'%</b>'; })()+'</div></div>'
+      +'<div class="kpi"><div class="lab">Doanh thu '+mlab(ms[ms.length-1])+'</div><div class="val">'+short(rdata[rdata.length-1]||0)+'</div><div class="sub">'+revSub(rdata[rdata.length-1]||0, rdata[rdata.length-2]||0, ms[ms.length-1], chuanOf(email, ms[ms.length-1]))+'<br>'+(function(){ var c=chuanOf(email, ms[ms.length-1]); var v=rdata[rdata.length-1]||0; return 'Chuẩn '+short(c)+' · <b style="color:'+(v>=c?'#0a8a3a':'#9a6a00')+'">'+Math.round(v/c*100)+'%</b>'; })()+'</div></div>'
       +'<div class="kpi"><div class="lab">Tổng doanh thu '+ms.length+' tháng</div><div class="val">'+short(totalRev)+'</div></div>'
       +'<div class="kpi"><div class="lab">Năng lực tổng quan</div><div class="val">'+overallComp(email)+'%</div><div class="sub">checklist '+ckPct+'%</div></div>'
       +'<div class="kpi"><div class="lab">Cấp sao</div><div class="val"><span class="stars">'+(myStars?'★'.repeat(myStars):'')+'</span>'+(myStars?'':'<span class="muted">chưa có</span>')+'</div><div class="sub">'+myStars+'/5 sao</div></div>'
@@ -441,7 +460,8 @@
     var ms=months(); var rdata=ms.map(function(m){return DATA.deptPeriod[dept+'|'+m]||0;});
     var latest=rdata[rdata.length-1]||0; var prev=rdata[rdata.length-2]||0;
     var basis = latest; // dùng doanh thu tháng gần nhất làm cơ sở tiến tới chuẩn
-    var realPct=Math.round(basis/PHONG_TARGET*100);
+    var lmP=ms[ms.length-1], tg=targetOf(dept,lmP);
+    var realPct=tg? Math.round(basis/tg*100) : 0;
     var pctTarget=Math.min(100, realPct);
     // chuẩn nhân sự
     var tp=mem.filter(function(m){return m.level==='c3';})[0];
@@ -452,22 +472,22 @@
       +deptSelector(dept)
       +'<div class="kpis">'
       +'<div class="kpi"><div class="lab">Phòng</div><div class="val" style="font-size:17px">'+esc(dept)+'</div><div class="sub">'+mem.length+' người</div></div>'
-      +'<div class="kpi"><div class="lab">Doanh thu tháng gần nhất</div><div class="val">'+short(latest)+'</div><div class="sub">'+arrow(latest,prev)+'</div></div>'
-      +'<div class="kpi"><div class="lab">Tháng trước</div><div class="val">'+short(prev)+'</div></div>'
+      +'<div class="kpi"><div class="lab">Doanh thu '+mlab(lmP)+'</div><div class="val">'+short(latest)+'</div><div class="sub">'+revSub(latest,prev,lmP,tg)+'</div></div>'
+      +'<div class="kpi"><div class="lab">Tháng trước ('+mlab(ms[ms.length-2])+')</div><div class="val">'+short(prev)+'</div></div>'
       +'</div>'
       +'<div class="grid">'
       +'<div class="card"><h3>Doanh thu phòng theo tháng</h3><div style="height:240px"><canvas id="cp"></canvas></div></div>'
-      +'<div class="card"><h3>Tiến tới chuẩn</h3>'
-        +'<div style="font-size:13px"><b>Doanh thu cả phòng</b> vs chuẩn '+short(PHONG_TARGET)+'</div>'
+      +'<div class="card"><h3>Tiến tới mục tiêu '+mlab(lmP)+'</h3>'
+        +'<div style="font-size:13px"><b>Doanh thu cả phòng</b>'+(tg?' so với mục tiêu '+short(tg):'')+'</div>'
         +'<div class="track" style="height:18px"><div class="fill" style="width:'+pctTarget+'%"></div></div>'
-        +'<div class="muted" style="margin:4px 0 14px">'+short(basis)+' / '+short(PHONG_TARGET)+' = <b>'+realPct+'%</b></div>'
+        +'<div class="muted" style="margin:4px 0 14px">'+(tg? short(basis)+' / '+short(tg)+' = <b>'+realPct+'%</b>' : 'Phòng chưa đặt mục tiêu tháng này')+'</div>'
         +'<div style="font-size:13px;font-weight:600;margin-bottom:4px">Chuẩn nhân sự</div>'
         +chk(tpStars>=STD.tpMin, 'Trưởng phòng đạt ≥'+STD.tpMin+' sao <span class="stars">'+'★'.repeat(tpStars)+'</span>')
         +chk(c3cnt>=STD.key3, '≥'+STD.key3+' nhân sự key ≥3 sao (hiện '+c3cnt+')')
         +chk(c2cnt>=STD.star2, '≥'+STD.star2+' nhân sự ≥2 sao (hiện '+c2cnt+')')
       +'</div></div>'
       +'<div class="card" style="margin-top:16px"><h3>Nhân viên phòng</h3>'
-      +'<table><tr><th>Tên</th><th>Sao</th><th class="r">Năng lực</th><th class="r">DT gần nhất</th></tr>'
+      +'<table><tr><th>Tên</th><th>Sao</th><th class="r">Năng lực</th><th class="r">DT '+mlab(lmP)+'</th></tr>'
       + mem.sort(function(a,b){return (DATA.stars[b.email.toLowerCase()]||0)-(DATA.stars[a.email.toLowerCase()]||0);}).map(function(m){
           var st=DATA.stars[m.email.toLowerCase()]||0; var pc=overallComp(m.email); var rv=revOf(m.email); var lm=ms[ms.length-1];
           return '<tr><td><a class="plink" href="profile.html?email='+encodeURIComponent(m.email)+'">'+esc(m.full_name||m.email)+'</a> <span class="muted">'+(m.level==='c3'?'(TP)':'')+'</span></td>'
@@ -475,7 +495,7 @@
             +'<td class="r">'+pc+'%</td><td class="r">'+short(rv[lm]||0)+'</td></tr>';
         }).join('')
       +'</table></div>';
-    targetChart(document.getElementById('cp'),'bar', ms, rdata, ms.map(function(){return PHONG_TARGET;}), 'Doanh thu phòng','#D4A94C','Chuẩn phòng 500tr');
+    targetChart(document.getElementById('cp'),'bar', ms, rdata, ms.map(function(m){return targetOf(dept,m);}), 'Doanh thu phòng','#D4A94C','Mục tiêu phòng');
     var dsel=document.getElementById('deptsel'); if(dsel) dsel.onchange=function(e){ clearCharts(); renderPhong(el, e.target.value); };
   }
 
@@ -483,26 +503,33 @@
   function renderTT(el){
     var ms=months();
     var depts={}; DATA.people.forEach(function(p){ if(p.dept) depts[p.dept]=1; });
-    var dlist=Object.keys(depts).sort();
+    var dlist=Object.keys(depts).filter(function(d){return /^Phòng/.test(d);}).sort();
     var centerM=ms.map(function(m){ var s=0; DATA.revenues.forEach(function(r){ if(r.period===m) s+=Number(r.amount)||0; }); return s; });
     var sales=DATA.people.filter(function(p){return /^Phòng/.test(p.dept||'');});
     var centerT=ms.map(function(m){ return sales.reduce(function(a,p){return a+chuanOf(p.email,m);},0); });
     var lm=ms[ms.length-1];
-    var byDeptLatest=dlist.map(function(d){ var em=deptMembers(d).map(function(x){return x.email.toLowerCase();}); var s=0; DATA.revenues.forEach(function(r){ if(r.period===lm && em.indexOf(r.email.toLowerCase())>=0) s+=Number(r.amount)||0; }); return s; });
+    // cộng theo phòng ghi trên dòng doanh thu, khớp với tab Phòng
+    var byDeptLatest=dlist.map(function(d){ return DATA.deptPeriod[d+'|'+lm]||0; });
+    var cNow=centerM[centerM.length-1]||0, cT=centerT[centerT.length-1]||0;
+    var rest=cNow-byDeptLatest.reduce(function(x,y){return x+y;},0);
+    var tSum=dlist.reduce(function(x,d){return x+(targetOf(d,lm)||0);},0);
+    function pctCell(v,t){ if(!t) return '<span class="muted">—</span>'; var p=v/t*100; return '<b style="color:'+(p>=100?'#0a8a3a':'#9a6a00')+'">'+(p<10?(Math.round(p*10)/10).toString().replace('.',','):Math.round(p))+'%</b>'; }
     el.innerHTML=''
       +'<div class="kpis">'
-      +'<div class="kpi"><div class="lab">Doanh thu trung tâm (tháng gần nhất)</div><div class="val">'+short(centerM[centerM.length-1]||0)+'</div><div class="sub">'+arrow(centerM[centerM.length-1]||0, centerM[centerM.length-2]||0)+'<br>Chuẩn '+short(centerT[centerT.length-1]||0)+' · <b>'+(centerT[centerT.length-1]?Math.round((centerM[centerM.length-1]||0)/centerT[centerT.length-1]*100):0)+'%</b></div></div>'
+      +'<div class="kpi"><div class="lab">Doanh thu trung tâm '+mlab(lm)+'</div><div class="val">'+short(cNow)+'</div><div class="sub">'+revSub(cNow, centerM[centerM.length-2]||0, lm, cT)+'<br>Chuẩn '+short(cT)+' · <b>'+(cT?Math.round(cNow/cT*100):0)+'%</b></div></div>'
       +'<div class="kpi"><div class="lab">Số phòng</div><div class="val">'+dlist.length+'</div></div>'
-      +'<div class="kpi"><div class="lab">Tổng nhân sự</div><div class="val">'+DATA.people.length+'</div></div>'
+      +'<div class="kpi"><div class="lab">Nhân sự các phòng</div><div class="val">'+sales.length+'</div></div>'
       +'</div>'
       +'<div class="grid">'
       +'<div class="card"><h3>Doanh thu trung tâm theo tháng</h3><div style="height:240px"><canvas id="ctt"></canvas></div></div>'
-      +'<div class="card"><h3>Doanh thu theo phòng (tháng '+esc(lm||'')+')</h3><div style="height:240px"><canvas id="cdept"></canvas></div></div>'
+      +'<div class="card"><h3>Doanh thu theo phòng ('+mlab(lm)+')</h3><div style="height:240px"><canvas id="cdept"></canvas></div></div>'
       +'</div>'
       +'<div class="card" style="margin-top:16px"><h3>Tổng quan các phòng</h3>'
-      +'<table><tr><th>Phòng</th><th class="r">Người</th><th class="r">DT tháng gần nhất</th><th class="r">vs 500M</th></tr>'
-      + dlist.map(function(d,i){ var n=deptMembers(d).length; var rv=byDeptLatest[i]; var pc=Math.round(rv/PHONG_TARGET*100);
-          return '<tr><td>'+esc(d)+'</td><td class="r">'+n+'</td><td class="r">'+short(rv)+'</td><td class="r"><b style="color:'+(pc>=100?'#0a8a3a':'#9a6a00')+'">'+pc+'%</b></td></tr>'; }).join('')
+      +'<table><tr><th>Phòng</th><th class="r">Người</th><th class="r">DT '+mlab(lm)+'</th><th class="r">Mục tiêu</th><th class="r">% đạt</th></tr>'
+      + dlist.map(function(d,i){ var t=targetOf(d,lm), rv=byDeptLatest[i];
+          return '<tr><td>'+esc(d)+'</td><td class="r">'+deptMembers(d).length+'</td><td class="r">'+short(rv)+'</td><td class="r">'+(t?short(t):'<span class="muted">—</span>')+'</td><td class="r">'+pctCell(rv,t)+'</td></tr>'; }).join('')
+      + (Math.abs(rest)>=1000? '<tr><td>Trực thuộc trung tâm / khác</td><td class="r"></td><td class="r">'+short(rest)+'</td><td class="r"></td><td class="r"></td></tr>' : '')
+      + '<tr style="font-weight:700"><td>Tổng</td><td class="r">'+sales.length+'</td><td class="r">'+short(cNow)+'</td><td class="r">'+(tSum?short(tSum):'')+'</td><td class="r">'+pctCell(cNow,tSum)+'</td></tr>'
       +'</table></div>';
     targetChart(document.getElementById('ctt'),'line', ms, centerM, centerT, 'Trung tâm','#16D865','Chuẩn trung tâm (cộng chuẩn từng sale)');
     barChart(document.getElementById('cdept'), dlist.map(function(d){return d.replace('Phòng ','').replace(' HCM','');}), byDeptLatest, 'Theo phòng', dlist.map(function(){return '#D4A94C';}));
