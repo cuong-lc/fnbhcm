@@ -67,8 +67,6 @@
   .opt{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;background:#fff;margin-top:7px}
   .opt:hover{border-color:var(--gold)}
   .opt input{margin-top:3px;flex:none}
-  .opt.is-ok{border-color:var(--ok);background:var(--ok-bg);font-weight:600}
-  .opt.is-bad{border-color:var(--err);background:var(--err-bg)}
   .exp{margin-top:9px;padding:9px 11px;border-radius:8px;background:#F7F3EA;font-size:13.5px}
   .lnk{border:0;background:none;color:var(--gold-d);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px 0 0}
   textarea{width:100%;min-height:62px;border:1px solid #DDD2BC;border-radius:8px;padding:8px;font-size:14px;resize:vertical;margin-top:6px}
@@ -226,15 +224,15 @@
     var h = '<div class="row sp" style="margin:14px 0"><div><div class="mut">'+esc(it.g.g)+'</div><b style="font-size:17px">'+esc(it.n)+'</b></div><button type="button" class="btn" data-act="back">Về danh sách</button></div>';
     if(quiz.done) h += right===n
       ? '<div class="msg" style="background:var(--ok-bg);color:var(--ok)" role="status"><b>Đạt, đúng '+n+'/'+n+' câu.'+(quiz.first?' +1 điểm đổi quà.':'')+'</b></div>'
-      : '<div class="msg" role="status"><b>Đúng '+right+'/'+n+' câu.</b> Đọc phần giải thích các câu sai rồi làm lại.</div>';
+      : '<div class="msg" role="status"><b>Đúng '+right+'/'+n+' câu.</b> Các câu sai được đánh dấu bên dưới. Anh/chị xem lại trên phần mềm rồi làm lại.</div>';
     quiz.qs.forEach(function(x, no){
       var q = it.q[x.i], ok = x.pick===q.a, nt = myNote(it.k,x.i);
-      h += '<div class="qcard'+(quiz.done?(ok?' right':' wrong'):'')+'" role="radiogroup" aria-labelledby="qt'+no+'"><div class="qk">Câu '+(no+1)+' · '+esc(q.t)+'</div><div class="qt" id="qt'+no+'">'+esc(q.q)+'</div>'+
-        x.o.map(function(oi){
-          var c = quiz.done ? (oi===q.a?' is-ok':(oi===x.pick?' is-bad':'')) : '';
-          return '<label class="opt'+c+'"><input type="radio" name="q'+no+'" data-no="'+no+'" value="'+oi+'"'+(x.pick===oi?' checked':'')+(quiz.done?' disabled':'')+'><span>'+esc(q.o[oi])+'</span></label>';
-        }).join('')+
-        (quiz.done ? '<div class="exp">'+esc(q.e)+'</div><button type="button" class="lnk" data-note="'+x.i+'">'+(nt?'Sửa góp ý':'Câu này chưa đúng? Góp ý')+'</button><div id="nb'+x.i+'" hidden><textarea maxlength="2000" aria-label="Góp ý cho câu này" placeholder="Chỗ nào chưa đúng, đúng phải là gì">'+esc(nt?nt.content:'')+'</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn" data-savenote="'+x.i+'">Lưu góp ý</button><span class="mut" role="status"></span></div></div>' : '')+
+      h += '<div class="qcard'+(quiz.done?(ok?' right':' wrong'):'')+'" role="'+(quiz.done?'group':'radiogroup')+'" aria-labelledby="qt'+no+'"><div class="qk">Câu '+(no+1)+' · '+esc(q.t)+'</div><div class="qt" id="qt'+no+'">'+esc(q.q)+'</div>'+
+        /* nộp xong chỉ báo đúng/sai, không hiện lại đáp án và giải thích */
+        (quiz.done ? '<span class="badge '+(ok?'b-pass">Đúng':'b-fail">Sai')+'</span>' : x.o.map(function(oi){
+          return '<label class="opt"><input type="radio" name="q'+no+'" data-no="'+no+'" value="'+oi+'"'+(x.pick===oi?' checked':'')+'><span>'+esc(q.o[oi])+'</span></label>';
+        }).join(''))+
+        (quiz.done ? '<br><button type="button" class="lnk" data-note="'+x.i+'">'+(nt?'Sửa góp ý':'Câu này chưa đúng? Góp ý')+'</button><div id="nb'+x.i+'" hidden><textarea maxlength="2000" aria-label="Góp ý cho câu này" placeholder="Chỗ nào chưa đúng, đúng phải là gì">'+esc(nt?nt.content:'')+'</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn" data-savenote="'+x.i+'">Lưu góp ý</button><span class="mut" role="status"></span></div></div>' : '')+
         '</div>';
     });
     h += '<div class="qfoot row sp">'+(quiz.done
