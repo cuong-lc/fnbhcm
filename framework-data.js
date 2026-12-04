@@ -381,54 +381,114 @@ const COMPETENCIES = [
 const CHECKLISTS = {
   c1: [
     {
-      part: "Sản phẩm", categories: [
+      // 77 ô của trang san-pham.html (bản sao mã ô + tên trong sp-data.js). Sáng khi đạt quiz, không tích tay.
+      part: "Sản phẩm", quiz: true, categories: [
+        { cat: "Tổng quan và gói", items: [
+          { k: "tq_goi", n: "Gói Start Up và Pro" },
+          { k: "tq_app", n: "Tài khoản và các app" },
+          { k: "tq_chuoi", n: "Chuỗi nhiều chi nhánh" },
+          { k: "tq_nhatky", n: "Thông tin cửa hàng và nhật ký" }
+        ]},
         { cat: "Mặt hàng", items: [
-          { n: "Mặt hàng", d: "Thao tác thêm - sửa - xóa. Ghép thực đơn, danh mục, nhóm lựa chọn, ghép nguyên vật liệu. Tính tiền theo số lượng - trọng lượng - thời gian." },
-          { n: "Thực đơn" }, { n: "Danh mục" }, { n: "Nhóm lựa chọn" }, { n: "Combo" }
+          { k: "0_0", n: "Mặt hàng" },
+          { k: "0_1", n: "Thực đơn" },
+          { k: "0_2", n: "Danh mục" },
+          { k: "0_3", n: "Nhóm lựa chọn" },
+          { k: "0_4", n: "Combo" },
+          { k: "mh_donvi", n: "Đơn vị tính" },
+          { k: "mh_gio", n: "Tính tiền theo giờ và trọng lượng" },
+          { k: "mh_giob", n: "Thời gian bán của mặt hàng" },
+          { k: "mh_nhap", n: "Nhập Excel và tạo món từ ảnh" }
         ]},
         { cat: "Kho hàng", items: [
-          { n: "Nhập - xuất kho", d: "Kiểm tra xuất kho, nhập kho, giá vốn/nguyên liệu, mặt hàng." },
-          { n: "Danh sách - lịch sử - kiểm kê", d: "Thêm - chỉnh sửa - xóa kho. Kiểm kê kho. Xem lịch sử kho. Quy đổi đơn vị." }
+          { k: "1_0", n: "Nhập - xuất kho" },
+          { k: "1_1", n: "Danh sách - lịch sử - kiểm kê" },
+          { k: "kho_nl", n: "Nguyên liệu và định lượng" },
+          { k: "kho_gv", n: "Giá vốn" },
+          { k: "kho_ncc", n: "Nhà cung cấp và công nợ" }
         ]},
         { cat: "Thiết lập khác", items: [
-          { n: "QR Order", d: "Thiết lập, vận hành thực tế, tư vấn lợi ích & cách dùng hiệu quả." },
-          { n: "Quản lý ca" },
-          { n: "Thiết lập bàn", d: "Lên sơ đồ cho khách hàng." },
-          { n: "Thiết lập bếp", d: "Ý nghĩa, thiết lập, vận hành với mô hình nhiều bar/bếp." },
-          { n: "Thiết lập in", d: "Mẫu in hóa đơn, tem, bếp." },
-          { n: "Phương thức thanh toán", d: "Thiết lập các phương thức và xử lý tình huống khi dùng." },
-          { n: "Thiết lập giao hàng", d: "Ý nghĩa, thiết lập, vận hành với đối tác giao hàng (nhận đơn, book đơn, phí...)." }
+          { k: "2_0", n: "QR Order" },
+          { k: "2_1", n: "Quản lý ca" },
+          { k: "2_2", n: "Thiết lập bàn" },
+          { k: "2_3", n: "Thiết lập bếp" },
+          { k: "2_4", n: "Thiết lập in" },
+          { k: "2_5", n: "Phương thức thanh toán" },
+          { k: "2_6", n: "Thiết lập giao hàng" },
+          { k: "tl_phi", n: "Phí dịch vụ và món mặc định" },
+          { k: "tl_pin", n: "Mã PIN và lý do giảm giá" }
+        ]},
+        { cat: "Bán hàng tại quầy", items: [
+          { k: "bh_ban", n: "Đơn tại bàn" },
+          { k: "bh_mangdi", n: "Đơn mang đi" },
+          { k: "bh_giao", n: "Đơn giao hàng" },
+          { k: "bh_suahuy", n: "Sửa món và hủy món" },
+          { k: "bh_chuyen", n: "Chuyển bàn, tách đơn, gộp đơn" },
+          { k: "bh_km", n: "Áp khuyến mãi, điểm, chiết khấu" },
+          { k: "bh_pttt", n: "Thanh toán nhiều phương thức" },
+          { k: "bh_hoan", n: "Hoàn tiền và hủy hóa đơn" },
+          { k: "bh_offline", n: "Bán hàng khi mất mạng" }
+        ]},
+        { cat: "Bar và bếp", items: [
+          { k: "bb_app", n: "App Bar bếp" },
+          { k: "bb_trangthai", n: "Trạng thái phục vụ" },
+          { k: "bb_phieu", n: "Phiếu kiểm đồ và in lại phiếu" }
         ]},
         { cat: "Khách hàng", items: [
-          { n: "Danh sách khách hàng", d: "Tạo - sửa - xóa. Hiểu nhóm KH và thẻ thành viên, tư vấn ứng dụng thực tế." },
-          { n: "Nhóm khách hàng" }, { n: "Thẻ thành viên" }
+          { k: "3_0", n: "Danh sách khách hàng" },
+          { k: "3_1", n: "Nhóm khách hàng" },
+          { k: "3_2", n: "Thẻ thành viên" },
+          { k: "kh_diem", n: "Tích điểm và trả bằng điểm" },
+          { k: "kh_no", n: "Công nợ khách hàng" }
         ]},
         { cat: "Khuyến mãi", items: [
-          { n: "Khuyến mãi theo phần trăm", d: "Thêm - tạo - tùy chỉnh các loại KM, cách áp dụng với đối tượng, tư vấn KH áp dụng vận hành." },
-          { n: "Khuyến mãi theo số tiền" }, { n: "Khuyến mãi theo giá món" }, { n: "Khuyến mãi tặng món" }
+          { k: "4_0", n: "Khuyến mãi theo phần trăm" },
+          { k: "4_1", n: "Khuyến mãi theo số tiền" },
+          { k: "4_2", n: "Khuyến mãi theo giá món" },
+          { k: "4_3", n: "Khuyến mãi tặng món" },
+          { k: "km_dk", n: "Điều kiện theo kênh và cách áp dụng" }
         ]},
         { cat: "Hóa đơn", items: [
-          { n: "Hóa đơn bán hàng", d: "Lọc - xóa - thông tin trong hóa đơn." },
-          { n: "Hóa đơn điện tử", d: "Kết nối - Tạo - Gộp - Hủy." }
+          { k: "5_0", n: "Hóa đơn bán hàng" },
+          { k: "5_1", n: "Hóa đơn điện tử" },
+          { k: "hd_auto", n: "Xuất hóa đơn tự động và QR khách tự nhập" }
         ]},
         { cat: "Bán online", items: [
-          { n: "Grabfood", d: "Liên kết và các thông tin cần lưu ý trên Grab." },
-          { n: "Weborder", d: "Thiết lập, vận hành thực tế, tư vấn lợi ích & cách dùng hiệu quả." }
+          { k: "6_0", n: "Grabfood" },
+          { k: "6_1", n: "Weborder" },
+          { k: "ol_shopee", n: "ShopeeFood" },
+          { k: "ol_green", n: "Green Food (Xanh SM Ngon)" },
+          { k: "ol_zalo", n: "Zalo OA và Fanpage" }
         ]},
-        { cat: "Thu chi", items: [ { n: "Thu - Chi", d: "Tạo loại phiếu, danh sách thu chi." } ]},
+        { cat: "Thu chi", items: [
+          { k: "7_0", n: "Thu - Chi" }
+        ]},
         { cat: "Nhân viên", items: [
-          { n: "Danh sách nhân viên", d: "Quản lý vai trò, danh sách và thiết bị trong cửa hàng: thêm, sửa, xóa." },
-          { n: "Vai trò nhân viên" }, { n: "Quản lý thiết bị" }
+          { k: "8_0", n: "Danh sách nhân viên" },
+          { k: "8_1", n: "Vai trò nhân viên" },
+          { k: "8_2", n: "Quản lý thiết bị" }
         ]},
-        { cat: "Chấm công & đặt bàn", items: [
-          { n: "Thiết lập chấm công", d: "Vận hành thao tác chấm công, tư vấn áp dụng vào hệ thống của khách." },
-          { n: "Chấm công" }, { n: "Quản lý chấm công" },
-          { n: "Đặt bàn", d: "Các thao tác đặt bàn - quản lý đặt bàn." }
+        { cat: "Chấm công và đặt bàn", items: [
+          { k: "9_0", n: "Thiết lập chấm công" },
+          { k: "9_1", n: "Chấm công" },
+          { k: "9_2", n: "Quản lý chấm công" },
+          { k: "9_3", n: "Đặt bàn" },
+          { k: "dl_online", n: "Đặt lịch online" }
         ]},
         { cat: "Báo cáo", items: [
-          { n: "Báo cáo doanh thu", d: "Hiểu - đọc được báo cáo, hướng dẫn khách vận dụng vào quy trình." },
-          { n: "Báo cáo mặt hàng" }, { n: "Báo cáo kho hàng" }, { n: "Báo cáo tài chính" },
-          { n: "Báo cáo khuyến mãi" }, { n: "Báo cáo nhân viên" }
+          { k: "10_0", n: "Báo cáo doanh thu" },
+          { k: "10_1", n: "Báo cáo mặt hàng" },
+          { k: "10_2", n: "Báo cáo kho hàng" },
+          { k: "10_3", n: "Báo cáo tài chính" },
+          { k: "10_4", n: "Báo cáo khuyến mãi" },
+          { k: "10_5", n: "Báo cáo nhân viên" },
+          { k: "bc_quy", n: "Sổ quỹ và giờ chốt báo cáo" }
+        ]},
+        { cat: "Thuế và kế toán", items: [
+          { k: "th_gia", n: "Thuế và giá đã gồm thuế" },
+          { k: "th_so", n: "Sổ sách Sapo Tax" },
+          { k: "th_khai", n: "Lập và nộp tờ khai" },
+          { k: "th_acc", n: "Sapo Accounting" }
         ]}
       ]
     },
@@ -535,4 +595,7 @@ const CORE_VALUES = [
   }
 ];
 
-window.CLF = { LEVELS, GROUPS, COMPETENCIES, CHECKLISTS, VALUE_STAGES, CORE_VALUES };
+// Mã lưu tiến độ của 1 mục checklist: ô sản phẩm theo mã ô, mục khác theo vị trí
+const ckKey = (lv, pi, ci, ii, it) => it && it.k ? `clf_${lv}_ck_sp_${it.k}` : `clf_${lv}_ck_${pi}_${ci}_${ii}`;
+
+window.CLF = { ckKey, LEVELS, GROUPS, COMPETENCIES, CHECKLISTS, VALUE_STAGES, CORE_VALUES };

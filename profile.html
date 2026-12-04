@@ -56,7 +56,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="config.js?v=11270830"></script>
-<script src="framework-data.js?v=11161650"></script>
+<script src="framework-data.js?v=12041500"></script>
 <script>
   var sb = supabase.createClient(SUPA.URL, SUPA.ANON_KEY);
   var ME=null;
@@ -86,7 +86,7 @@
       if(!prof){ renderPublic(email); return; }
       var lvl = prof.level || 'c1';
       Promise.all([
-        sb.from('checklist_items').select('id,part,sort').eq('level',lvl).order('sort'),
+        (lvl==='c0'||lvl==='c1' ? sb.from('checklist_catalog').select('item_key,part,sort').order('sort') : Promise.resolve({data:[]})),
         sb.from('progress').select('item_key,done').eq('email',email),
         sb.from('revenues').select('period,amount,soft,hard,other,merchants,dept,renew').eq('email',email).order('period',{ascending:false}),
         sb.from('competencies').select('id,domain,name,sort').order('sort'),
@@ -109,15 +109,14 @@
     mentors=mentors||[]; peers=peers||[];
     var LV={c1:'Nhân viên',c2:'Chuyên gia',c3:'Trưởng phòng',c4:'Giám đốc Trung tâm'};
     var doneSet={}; prog.forEach(function(p){ if(p.done) doneSet[p.item_key]=1; });
-    var KEY=function(id){ return lvl+'_ck_'+id; };
     // % theo 3 phần
     var partTotal={}, partDone={}, order=[];
     items.forEach(function(it){
       var pt=it.part||'(khác)';
       if(order.indexOf(pt)===-1){ order.push(pt); partTotal[pt]=0; partDone[pt]=0; }
-      partTotal[pt]++; if(doneSet[KEY(it.id)]) partDone[pt]++;
+      partTotal[pt]++; if(doneSet[it.item_key]) partDone[pt]++;
     });
-    var totalAll=items.length, doneAll=0; items.forEach(function(it){ if(doneSet[KEY(it.id)]) doneAll++; });
+    var totalAll=items.length, doneAll=0; items.forEach(function(it){ if(doneSet[it.item_key]) doneAll++; });
     var pctAll= totalAll? Math.round(doneAll/totalAll*100):0;
     var labels=order, data=order.map(function(p){ return partTotal[p]? Math.round(partDone[p]/partTotal[p]*100):0; });
 

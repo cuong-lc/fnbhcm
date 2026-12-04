@@ -99,6 +99,7 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
+  <div class="sub" style="margin:0 0 6px"><a href="index.html" style="color:#F0D48A">Trang chủ</a> › <a href="cap-1-nhan-vien.html" style="color:#F0D48A">Cấp 1</a></div>
   <h1>Rành sản phẩm</h1>
   <div class="sub">Hiểu từng tính năng, tự tay làm được, rồi tư vấn cho khách.</div>
 </div></header>
@@ -174,7 +175,7 @@
   /* ===== Thanh chặng ===== */
   function drawStages(){
     var a = [
-      [1,'1. Hiểu','Trả lời đúng hết câu hỏi của từng ô', Object.keys(passDates(me)).length, TOTAL],
+      [1,'1. Hiểu','Đúng hết câu hỏi của ô là +1 điểm đổi quà', Object.keys(passDates(me)).length, TOTAL],
       [2,'2. Làm được','Làm trên máy demo, trưởng phòng xác nhận', nConf(me,2), GROUPS.length],
       [3,'3. Tư vấn được','Demo cho trưởng phòng đóng vai khách', nConf(me,3), DEMOS.length]
     ];
@@ -224,7 +225,7 @@
     var it = quiz.it, right = quiz.qs.filter(function(x){ return x.pick===it.q[x.i].a; }).length, n = quiz.qs.length;
     var h = '<div class="row sp" style="margin:14px 0"><div><div class="mut">'+esc(it.g.g)+'</div><b style="font-size:17px">'+esc(it.n)+'</b></div><button type="button" class="btn" data-act="back">Về danh sách</button></div>';
     if(quiz.done) h += right===n
-      ? '<div class="msg" style="background:var(--ok-bg);color:var(--ok)" role="status"><b>Đạt, đúng '+n+'/'+n+' câu.</b></div>'
+      ? '<div class="msg" style="background:var(--ok-bg);color:var(--ok)" role="status"><b>Đạt, đúng '+n+'/'+n+' câu.'+(quiz.first?' +1 điểm đổi quà.':'')+'</b></div>'
       : '<div class="msg" role="status"><b>Đúng '+right+'/'+n+' câu.</b> Đọc phần giải thích các câu sai rồi làm lại.</div>';
     quiz.qs.forEach(function(x, no){
       var q = it.q[x.i], ok = x.pick===q.a, nt = myNote(it.k,x.i);
@@ -257,6 +258,7 @@
     quiz.busy = true;
     var it = quiz.it, wrong = quiz.qs.filter(function(x){ return x.pick!==it.q[x.i].a; }).map(function(x){ return x.i; });
     var row = { email:me, name:myName, item_key:it.k, right_n:quiz.qs.length-wrong.length, total:quiz.qs.length, wrong:wrong, created_at:new Date().toISOString() };
+    quiz.first = !wrong.length && !passDates(me)[it.k];
     logs.push(Object.assign({ passed:!wrong.length }, row));
     quiz.done = true; draw(); window.scrollTo(0,0);
     var err = null;
@@ -409,7 +411,8 @@
       myName = myName || me;
       mgr = level==='c3' || level==='c4';
       if(left.length) warn('Còn '+left.length+' kết quả chưa gửi được. Anh/chị kiểm tra mạng rồi tải lại trang.');
-      draw();
+      var o = new URLSearchParams(location.search).get('o');   // link thẳng tới 1 ô từ trang Cấp 1
+      if(o && Object.prototype.hasOwnProperty.call(ITEMS,o)) startQuiz(o); else draw();
     }catch(e){
       console.error(e);
       $('view').innerHTML = '<div class="msg">Chưa tải được dữ liệu. Anh/chị kiểm tra mạng rồi tải lại trang.</div>';

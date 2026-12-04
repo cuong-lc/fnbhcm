@@ -68,7 +68,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="config.js?v=11270830"></script>
-<script src="framework-data.js?v=11161650"></script>
+<script src="framework-data.js?v=12041500"></script>
 <script>
   var sb = supabase.createClient(SUPA.URL, SUPA.ANON_KEY);
   if(new URLSearchParams(location.search).get('embed')){ var _st=document.createElement('style'); _st.textContent='header.h{display:none}.wrap{padding-top:4px!important}'; document.head.appendChild(_st); }
@@ -224,7 +224,7 @@
       var items=[];
       if(dom===DATA.D1){
         var CK=(window.CLF&&CLF.CHECKLISTS&&CLF.CHECKLISTS.c1)||null;
-        if(CK){ for(var pi=0;pi<CK.length&&items.length<3;pi++){ var p=CK[pi]; for(var ci=0;ci<p.categories.length&&items.length<3;ci++){ var cat=p.categories[ci]; for(var ii=0;ii<cat.items.length&&items.length<3;ii++){ if(!d['clf_c1_ck_'+pi+'_'+ci+'_'+ii]) items.push({name:cat.items[ii].n, pb:cat.cat}); } } } }
+        if(CK){ for(var pi=0;pi<CK.length&&items.length<3;pi++){ var p=CK[pi]; for(var ci=0;ci<p.categories.length&&items.length<3;ci++){ var cat=p.categories[ci]; for(var ii=0;ii<cat.items.length&&items.length<3;ii++){ if(!d[CLF.ckKey('c1',pi,ci,ii,cat.items[ii])]) items.push({name:cat.items[ii].n, pb:cat.cat}); } } } }
       }
       var comps=(DATA.comps||[]).filter(function(c){return c.domain===dom;});
       ['c1','c2','c3','c4'].forEach(function(lv){
@@ -442,7 +442,7 @@
       +'<div>'+(S.kpiRev||'')+(S.kpiQual||'')+'</div></div></div>'
       + '<div id="ranks2"></div>'
       + secH('Năng lực')
-      +'<div class="card" style="margin-top:16px"><h3>Tổng quan năng lực (5 mảng)</h3><div class="muted" style="margin-bottom:6px">Đạt chuẩn Nhân viên = 80%, Chuyên gia 90%, Trưởng phòng 95%, GĐ 100%. Tick chuẩn ở các trang cấp là tự cập nhật.</div>'
+      +'<div class="card" style="margin-top:16px"><h3>Tổng quan năng lực (5 mảng)</h3><div class="muted" style="margin-bottom:6px">Đạt chuẩn Nhân viên = 80%, Chuyên gia 90%, Trưởng phòng 95%, GĐ 100%. Làm quiz sản phẩm hoặc tick chuẩn ở các trang cấp là tự cập nhật.</div>'
       +'<div class="grid" style="margin-top:4px;align-items:center"><div style="height:280px"><canvas id="cradar"></canvas></div><div>'
       + ds.map(function(x){ return '<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+esc(x.domain)+'</b><span class="muted">'+x.pct+'%</span></div><div class="track"><div class="fill" style="width:'+x.pct+'%"></div></div></div>'; }).join('')
       +'</div></div></div>'

@@ -136,7 +136,7 @@
     const staff = isStaffView();
     // Menu gom nhóm: mục đơn + nhóm thả xuống
     const tools = (isGD ? [["video.html", '🎬 Kho video <span class="soon">Beta</span>']] : []).concat([["kichban.html", '💬 Kịch bản chốt <span class="soon">Coming soon</span>']]).concat(isLeader ? [["camnangleader.html", "📘 Cẩm nang Leader"]] : []);
-    const levels = LEVELS.filter(canSeeLevel).filter((l) => !(staff && l.id === "c3")).map((l) => [l.file, l.short]).concat(staff ? [] : [["rubric.html", "📏 Rubric"]]);
+    const levels = [["san-pham.html", "🎓 Rành sản phẩm"]].concat(LEVELS.filter(canSeeLevel).filter((l) => !(staff && l.id === "c3")).map((l) => [l.file, l.short])).concat(staff ? [] : [["rubric.html", "📏 Rubric"]]);
     const admin = isGD ? [["popup.html", "🎁 Quản lý Popup"], ["badges.html", "🏛️ Phong Thần"], ["report.html", "📊 Báo cáo tuần"], ["people.html", "🔒 Hồ sơ NS"]] : [];
     const menu = [["index.html", "🏠 Trang chủ"], ["map.html", "🗺️ Bản đồ KH"], { label: "🧰 Công cụ", items: tools }, { label: "📚 Khung năng lực", items: levels }]
       .concat(admin.length ? [{ label: "⚙️ Quản trị", items: admin }] : [])
@@ -248,8 +248,8 @@
       }
       // Checklist Cấp 1
       if (lv === "c0" || lv === "c1") {
-        const done = (r[4].data || []).length, left = Math.max(0, 71 - done);
-        if (left) items.push({ act: 1, icon: "✅", text: "Còn " + left + " mục checklist Cấp 1 chưa tích", href: "cap-1-nhan-vien.html" });
+        const done = (r[4].data || []).length, left = Math.max(0, 109 - done); // 77 ô sản phẩm + 32 mục tự tích
+        if (left) items.push({ act: 1, icon: "✅", text: "Còn " + left + " mục Cấp 1 chưa xong", href: "cap-1-nhan-vien.html" });
       }
       // Sự kiện đang chạy → xem lại popup
       try { const EV = await window.hubEvent(); if (EV && Date.now() < Date.parse(EV.end)) items.unshift({ act: 1, icon: "🎁", text: "Sự kiện: " + EV.title + " — xem lại", href: "#event" }); } catch (e) {}
@@ -430,13 +430,14 @@
           <span class="grp-prog" data-grp="${g.id}"></span>
         </div>`;
       if (lv.id === 'c1' && g.id === 'd1' && ckData) {
-        html += `<div class="sub" style="margin:2px 0 8px">Checklist thành thạo — 3 nhóm: Sản phẩm · Triển khai · Kỹ năng khác.</div>`;
+        html += `<div class="sub" style="margin:2px 0 8px">3 nhóm: Sản phẩm (sáng khi đạt quiz) · Triển khai · Kỹ năng khác (tự tích).</div>`;
         ckData.forEach((p, pi) => {
           html += `<details class="ck-part" open><summary><span class="ck-pt">${esc(p.part)}</span><span class="ck-count" data-part="${pi}"></span></summary>`;
+          if (p.quiz) { html += quizPart(p) + "</details>"; return; }
           p.categories.forEach((cat, ci) => {
             html += `<div class="ck-cat"><div class="ck-cat-h">${esc(cat.cat)}${cat.opt ? ` <span class="opt-tag">không bắt buộc</span>` : ""}</div>`;
             cat.items.forEach((it, ii) => {
-              const key = `clf_${lv.id}_ck_${pi}_${ci}_${ii}`;
+              const key = CLF.ckKey(lv.id, pi, ci, ii, it);
               const ck = store.get(key) === "1";
               html += `<label class="ck-item ${ck ? "done" : ""}">
                 <input type="checkbox" data-key="${key}" data-ck="1" data-part="${pi}" ${ck ? "checked" : ""}>
@@ -552,6 +553,31 @@
     if (lv.managerSkills) updateManagerSkills(lv);
   }
 
+  // Phần Sản phẩm ở Cấp 1: 3 chặng + 15 nhóm, ô sáng theo quiz của trang san-pham.html
+  function quizPart(p) {
+    const ok = (it) => store.get(CLF.ckKey("c1", 0, 0, 0, it)) === "1";
+    const all = p.categories.reduce((a, c) => a.concat(c.items), []);
+    const done = all.filter(ok).length, next = all.find((it) => !ok(it));
+    const st = (id, t, n, m) => `<div class="spq-st"><div><b>${t}</b><span id="${id}-n">${n}/${m}</span></div><div class="spq-tr"><i id="${id}-b" style="width:${Math.round(n / m * 100)}%"></i></div></div>`;
+    if (window.SB && window.CLF_USER) window.SB.from("sp_confirm").select("stage,passed").eq("email", (window.CLF_USER.email || "").toLowerCase()).eq("passed", true).then((r) => {
+      if (r.error) return;
+      [[2, 15], [3, 4]].forEach(([s, m]) => {
+        const n = r.data.filter((x) => x.stage === s).length, el = byId("spq" + s + "-n");
+        if (el) { el.textContent = n + "/" + m; byId("spq" + s + "-b").style.width = Math.round(n / m * 100) + "%"; }
+      });
+    }, () => {});
+    return `<div class="spq">
+      <div class="spq-sts">${st("spq1", "1. Hiểu", done, all.length)}${st("spq2", "2. Làm được", 0, 15)}${st("spq3", "3. Tư vấn được", 0, 4)}</div>
+      <div class="spq-next"><span>${next ? `Học tiếp: <b>${esc(next.n)}</b>` : "<b>Bạn đã đạt đủ " + all.length + " ô.</b>"}<small>Đúng hết câu hỏi là sáng ô và được +1 điểm đổi quà. Chặng 2, 3 do trưởng phòng chấm.</small></span>
+        <a class="btn" href="san-pham.html${next ? "?o=" + next.k : ""}">${next ? "Làm quiz" : "Mở trang"}</a></div>
+      ${p.categories.map((c) => {
+        const n = c.items.filter(ok).length;
+        return `<details class="spq-g"${next && c.items.includes(next) ? " open" : ""}><summary><span>${esc(c.cat)}</span><em class="${n === c.items.length ? "full" : ""}">${n}/${c.items.length}</em></summary>${c.items.map((it) =>
+          `<a class="spq-i${ok(it) ? " ok" : ""}" href="san-pham.html?o=${it.k}"><span>${ok(it) ? "✓ " : ""}${esc(it.n)}</span><u>${ok(it) ? "Làm lại" : "Làm quiz"}</u></a>`).join("")}</details>`;
+      }).join("")}
+    </div>`;
+  }
+
   function updateManagerSkills(lv) {
     if (!lv.managerSkills) return;
     let total = 0, done = 0;
@@ -579,7 +605,7 @@
       p.categories.forEach((cat, ci) => {
         cat.items.forEach((it, ii) => {
           pt++;
-          if (store.get(`clf_${lv.id}_ck_${pi}_${ci}_${ii}`) === "1") pd++;
+          if (store.get(CLF.ckKey(lv.id, pi, ci, ii, it)) === "1") pd++;
         });
       });
       partTotals[pi] = pt; partDone[pi] = pd; total += pt; done += pd;
