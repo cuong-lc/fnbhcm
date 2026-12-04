@@ -5,7 +5,7 @@
   var MONEY = { doanhso: 1, kinhngu: 1 };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function sm(n) { n = Number(n) || 0; if (n >= 1e9) return (Math.round(n / 1e7) / 100).toString().replace(".", ",") + " tỷ"; return Math.round(n / 1e6) + "tr"; }
+  function sm(n) { n = Number(n) || 0; if (n >= 1e9) return (Math.round(n / 1e6) / 1000).toString().replace(".", ",") + " tỷ"; return Math.round(n / 1e6) + "tr"; }
   function mon(p) { return p ? parseInt(String(p).split("-")[1], 10) : ""; }
   function pctChg(a, b) { if (!b) return ""; var p = Math.round((a - b) / b * 100); return '<span class="' + (p >= 0 ? "up" : "down") + '">' + (p >= 0 ? "▲ " : "▼ ") + Math.abs(p) + "%</span>"; }
   function ago(t) { var s = (Date.now() - Date.parse(t)) / 1000; if (s < 60) return "vừa xong"; if (s < 3600) return Math.floor(s / 60) + " phút trước"; if (s < 86400) return Math.floor(s / 3600) + " giờ trước"; if (s < 7 * 86400) return Math.floor(s / 86400) + " ngày trước"; var d = new Date(t); return d.getDate() + "/" + (d.getMonth() + 1); }
@@ -25,9 +25,9 @@
         cmp = 'tính đến ' + d + '/' + (vn.getUTCMonth() + 1) + ' · <span class="' + (pace >= 100 ? "up" : "down") + '">' + (pace >= 100 ? "▲ " : "▼ ") + pace + "%</span> nhịp cần đạt";
       }
       el.innerHTML = '<div class="hubcenter"><div><div class="hc-l">🏢 TOÀN TRUNG TÂM · THÁNG ' + mon(c.period) + '</div>'
-        + '<div class="hc-v">' + sm(c.rev) + ' <small>/ chuẩn ' + sm(c.target) + '</small></div></div>'
+        + '<div class="hc-v">' + sm(c.rev) + (c.target ? ' <small>/ mục tiêu ' + sm(c.target) + '</small>' : '') + '</div></div>'
         + '<div class="hc-bar"><div class="hc-track"><div class="hc-fill" style="width:' + Math.min(100, pct) + '%"></div></div>'
-        + '<div class="hc-pct"><b style="color:#F0D48A">' + pct + '%</b> chuẩn · ' + cmp + ' · ' + c.members + ' sale</div></div></div>';
+        + '<div class="hc-pct">' + (c.target ? '<b style="color:#F0D48A">' + pct + '%</b> mục tiêu' : 'Chưa đặt mục tiêu tháng') + ' · ' + cmp + ' · ' + c.members + ' sale</div></div></div>';
     });
   }
 

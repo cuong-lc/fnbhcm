@@ -60,7 +60,7 @@
 (function(){
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function sm(n){ n=Number(n)||0; if(n>=1e9) return (Math.round(n/1e7)/100+'').replace('.',',')+' tỷ'; return Math.round(n/1e6)+'tr'; }
+  function sm(n){ n=Number(n)||0; if(n>=1e9) return (Math.round(n/1e6)/1000+'').replace('.',',')+' tỷ'; return Math.round(n/1e6)+'tr'; }
   function col(sc){ return sc>=70?'#16D865':sc>=45?'#FFAE06':'#E5484D'; }
   var H=[], DEPT='';
   function run(){
@@ -86,7 +86,7 @@
       var isNew=function(x){ return x.joined && (Date.now()-Date.parse(x.joined))<60*864e5; };
       var depts={}; H.forEach(function(x){depts[x.dept]=1;});
       var h='<div class="rp-kpis">'
-        +'<div class="rp-k"><div class="l">Trung tâm T'+(c.period?parseInt(c.period.split('-')[1],10):'')+'</div><div class="v">'+sm(c.rev)+'</div><div class="s">'+(c.target?Math.round(c.rev/c.target*100):0)+'% chuẩn '+sm(c.target)+'</div></div>'
+        +'<div class="rp-k"><div class="l">Trung tâm T'+(c.period?parseInt(c.period.split('-')[1],10):'')+'</div><div class="v">'+sm(c.rev)+'</div><div class="s">'+(c.target?Math.round(c.rev/c.target*100)+'% mục tiêu '+sm(c.target):'Chưa đặt mục tiêu tháng')+'</div></div>'
         +'<div class="rp-k"><div class="l">Sale dưới chuẩn</div><div class="v">'+below+'<span style="font-size:14px;color:var(--gray)"> / '+H.length+'</span></div><div class="s">chuẩn 60tr (≥1 năm) · 35tr (&lt;1 năm)</div></div>'
         +'<div class="rp-k"><div class="l">Cờ mới 7 ngày</div><div class="v">'+Object.keys(pc).reduce(function(a,k){return a+pc[k];},0)+'</div><div class="s">'+Object.keys(pc).length+' người gắn cờ</div></div>'
         +'<div class="rp-k"><div class="l">Thăng hạng tuần</div><div class="v">'+ev.filter(function(e){return e.kind==='rank'||e.kind==='star';}).length+'</div><div class="s">lên Top 3 / lên sao</div></div>'
