@@ -423,7 +423,8 @@
       myName = myName || me;
       mgr = level==='c3' || level==='c4';
       if(left.length) warn('Còn '+left.length+' kết quả chưa gửi được. Anh/chị kiểm tra mạng rồi tải lại trang.');
-      var o = new URLSearchParams(location.search).get('o');   // link thẳng tới 1 ô từ trang Cấp 1
+      var qs = new URLSearchParams(location.search), o = qs.get('o');   // link thẳng tới 1 ô từ trang Cấp 1
+      if(qs.get('tab')==='4' && mgr) tab = 4;                 // trưởng phòng vào thẳng phần theo dõi
       if(o && Object.prototype.hasOwnProperty.call(ITEMS,o)) startQuiz(o); else draw();
     }catch(e){
       console.error(e);
