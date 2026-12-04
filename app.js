@@ -616,7 +616,7 @@
         if (!x) { body.innerHTML = `<p class="c1x">Chưa có dữ liệu của bạn.</p>`; return; }
         const c = CLF.c1Chuan(x);
         num.textContent = c.filter((y) => y.ok).length + "/" + c.length;
-        body.innerHTML = c.map((y) => `<div class="c1c${y.ok ? " ok" : ""}"><i>${y.ok ? "✓" : ""}</i><span><b>${esc(y.t)}</b><small>${esc(y.d.replace("{ky}", ky))}</small></span><em>${esc(y.v)}</em></div>`).join("");
+        body.innerHTML = c.map((y) => `<div class="c1c${y.ok ? " ok" : ""}"><i>${y.ok ? "✓" : ""}</i><span><b>${esc(y.t)}</b><small>${esc(y.d.replace("{ky}", ky))}</small>${(y.n || []).map((k) => `<small class="c1nt">• ${esc(k)}</small>`).join("")}</span><em>${esc(y.v)}</em></div>`).join("");
         return;
       }
       const list = rows.filter((x) => x.level === "c1");
@@ -625,21 +625,51 @@
       const bx = (x, code, on, can, lab) => `<input type="checkbox" data-e="${esc(x.email)}" data-c="${code}" aria-label="${esc(lab + " · " + (x.full_name || x.email))}" ${on ? "checked" : ""} ${can && x.email !== me ? "" : "disabled"}>`;
       const tr = (x) => {
         const c = CLF.c1Chuan(x), td = (i, h) => `<td class="${c[i].ok ? "ok" : ""}">${h}</td>`;
-        return `<tr><th>${esc(x.full_name || x.email)}<small>${c.filter((y) => y.ok).length}/5</small></th>${td(0, `${x.sp1}/77<small>${x.sp2}/15 · ${x.sp3}/4</small>`)}${td(1, x.rev + "/3")}${td(2, x.kem + "/3")}${td(3, bx(x, "gtcl", x.gtcl, true, "Nội quy và GTCL"))}${td(4, [1, 2, 3].map((n) => bx(x, "dg" + n, (x.dg || []).includes(n), boss, "Đóng góp " + n)).join(""))}</tr>`;
+        return `<tr><th>${esc(x.full_name || x.email)}<small>${c.filter((y) => y.ok).length}/5</small></th>${td(0, `${x.sp1}/77<small>${x.sp2}/15 · ${x.sp3}/4</small>`)}${td(1, x.rev + "/3")}${td(2, x.kem + "/3")}${td(3, bx(x, "gtcl", x.gtcl, true, "Nội quy và GTCL"))}${td(4, [1, 2, 3].map((n) => bx(x, "dg" + n, (x.dg || []).includes(n), boss, "Đóng góp " + n)).join(""))}</tr>${(x.dg || []).length ? `<tr class="nt"><td colspan="6"><div>${x.dg.slice().sort().map((n) => {
+          const k = (x.dgn || {})[n], lab = n + ". " + esc(k || "Chưa ghi nội dung");
+          return boss ? `<button type="button" data-n="${n}" data-e="${esc(x.email)}" title="Sửa nội dung">${lab} ✏️</button>` : `<span>${lab}</span>`;
+        }).join("")}</div></td></tr>` : ""}`;
       };
       const depts = list.map((x) => x.dept).filter((d, i, a) => a.indexOf(d) === i);
-      body.innerHTML = `<p class="c1x">Doanh thu tính tới ${esc(ky)}. Cột Nội quy do trưởng phòng hoặc GĐTT tick, cột Đóng góp chỉ GĐTT tick.</p><div class="c1t"><table><thead><tr><th>Nhân viên</th><td>Sản phẩm</td><td>Doanh thu<small>3 tháng liền</small></td><td>Kèm<small>lên chính thức</small></td><td>Nội quy<small>và GTCL</small></td><td>Đóng góp</td></tr></thead>${depts.map((d) => `<tbody><tr class="dp"><th colspan="6">${esc(d)}</th></tr>${list.filter((x) => x.dept === d).map(tr).join("")}</tbody>`).join("")}</table></div>`;
+      body.innerHTML = `<p class="c1x">Doanh thu tính tới ${esc(ky)}. Cột Nội quy do trưởng phòng hoặc GĐTT tick, cột Đóng góp chỉ GĐTT tick.</p><div class="c1t"><table><thead><tr><th>Nhân viên</th><td>Sản phẩm</td><td>Doanh thu<small>3 tháng liền</small></td><td>Kèm<small>lên chính thức</small></td><td>Nội quy<small>và GTCL</small></td><td>Đóng góp</td></tr></thead>${depts.map((d) => `<tbody><tr class="dp"><th colspan="6">${esc(d)}</th></tr></tbody>${list.filter((x) => x.dept === d).map((x) => `<tbody data-p="${esc(x.email)}">${tr(x)}</tbody>`).join("")}`).join("")}</table></div>`;
       sum();
+      const draw = (x) => { [].find.call(body.querySelectorAll("tbody[data-p]"), (t) => t.dataset.p === x.email).innerHTML = tr(x); sum(); };
+      const save = (x, code, on, note) => window.SB.rpc("c1_tick", { p_email: x.email, p_code: code, p_on: on, p_note: note || null }).then((r2) => {
+        if (r2.error) throw r2.error;
+        const n = +code.slice(2);
+        if (code === "gtcl") x.gtcl = on;
+        else {
+          x.dg = (x.dg || []).filter((k) => k !== n).concat(on ? [n] : []);
+          x.dgn = Object.assign({}, x.dgn); if (!on) delete x.dgn[n]; else if (note) x.dgn[n] = note;
+        }
+        draw(x);
+      });
+      // Hộp ghi nội dung đóng góp; đóng mà không lưu thì ô tick trở về như cũ
+      const ask = (x, n) => {
+        const d = document.createElement("dialog"); d.className = "c1d";
+        d.innerHTML = `<form><h3>Ghi nhận đóng góp ${n}</h3><p>${esc(x.full_name || x.email)}</p><textarea maxlength="200" rows="3" required aria-label="Nội dung đóng góp" placeholder="Hỗ trợ training sản phẩm tháng 12"></textarea><p class="er" role="alert"></p><div><button type="button" class="btn ghost">Hủy</button><button class="btn">Lưu</button></div></form>`;
+        const t = d.querySelector("textarea"), er = d.querySelector(".er"), ok = d.querySelector("button:not([type])");
+        t.value = (x.dgn || {})[n] || "";
+        const end = () => { if (d.isConnected) { d.remove(); draw(x); } };
+        d.querySelector("[type=button]").onclick = end;
+        d.addEventListener("close", end); // phím Esc
+        d.querySelector("form").onsubmit = (e) => {
+          e.preventDefault();
+          const v = t.value.trim(); if (!v) { er.textContent = "Ghi nội dung đóng góp trước khi lưu."; return; }
+          ok.disabled = true; er.textContent = "";
+          save(x, "dg" + n, true, v).then(end, () => { ok.disabled = false; er.textContent = "Chưa lưu được, thử lại giúp nhé."; });
+        };
+        document.body.appendChild(d); d.showModal(); t.focus();
+      };
+      const find = (b) => list.find((y) => y.email === b.dataset.e);
+      body.addEventListener("click", (e) => { const b = e.target.closest("button[data-n]"); if (b) ask(find(b), +b.dataset.n); });
       body.addEventListener("change", (e) => {
         const b = e.target; if (!b.dataset.c) return;
-        const x = list.find((y) => y.email === b.dataset.e), on = b.checked, n = +b.dataset.c.slice(2);
+        const x = find(b), on = b.checked, n = +b.dataset.c.slice(2), old = (x.dgn || {})[n];
+        if (n && on) return ask(x, n);
+        if (n && old && !confirm("Bỏ ghi nhận: " + old + "?")) { b.checked = true; return; }
         b.disabled = true;
-        const undo = () => { b.checked = !on; b.disabled = false; alert("Chưa lưu được, thử lại giúp nhé."); };
-        window.SB.rpc("c1_tick", { p_email: x.email, p_code: b.dataset.c, p_on: on }).then((r2) => {
-          if (r2.error) return undo();
-          if (b.dataset.c === "gtcl") x.gtcl = on; else x.dg = (x.dg || []).filter((k) => k !== n).concat(on ? [n] : []);
-          const row = b.closest("tr"), t = document.createElement("tbody"); t.innerHTML = tr(x); row.replaceWith(t.firstElementChild); sum();
-        }, undo);
+        save(x, b.dataset.c, on).catch(() => { draw(x); alert("Chưa lưu được, thử lại giúp nhé."); });
       });
     }, fail);
   }

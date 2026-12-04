@@ -597,7 +597,7 @@ const c1Chuan = (x) => {
     { t: "Doanh thu đạt chuẩn 3 tháng liền", d: "35tr/tháng nếu vào làm dưới 1 năm, 60tr/tháng nếu từ 1 năm. Tính tới {ky}", v: `${x.rev}/3 tháng`, ok: x.rev >= 3 },
     { t: "Kèm 3 nhân sự lên chính thức", d: "Bạn là mentor chính", v: `${x.kem}/3 bạn`, ok: x.kem >= 3 },
     { t: "Không vi phạm nội quy, áp dụng tốt giá trị cốt lõi", d: "Trưởng phòng xác nhận", v: x.gtcl ? "Đạt" : "Chờ xác nhận", ok: !!x.gtcl },
-    { t: "Tích cực đóng góp các hạng mục khác", d: "Giám đốc trung tâm ghi nhận", v: `${dg}/3`, ok: dg >= 3 }
+    { t: "Tích cực đóng góp các hạng mục khác", d: "Giám đốc trung tâm ghi nhận", v: `${dg}/3`, ok: dg >= 3, n: (x.dg || []).slice().sort().map((k) => (x.dgn || {})[k]).filter(Boolean) }
   ];
 };
 // % Cấp 1 của 3 mảng không còn tự tích, lấy từ chuẩn ở trên. Mảng khác và người từ Cấp 2 trở lên trả null (tính theo tick như cũ)
