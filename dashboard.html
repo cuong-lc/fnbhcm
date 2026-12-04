@@ -68,7 +68,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="config.js?v=11270830"></script>
-<script src="framework-data.js?v=12041800"></script>
+<script src="framework-data.js?v=12041900"></script>
 <script>
   var sb = supabase.createClient(SUPA.URL, SUPA.ANON_KEY);
   if(new URLSearchParams(location.search).get('embed')){ var _st=document.createElement('style'); _st.textContent='header.h{display:none}.wrap{padding-top:4px!important}'; document.head.appendChild(_st); }
@@ -122,7 +122,8 @@
       sb.from('staff_stars').select('email,stars'),
       sb.from('competencies').select('id,name,domain,sort').order('sort'),
       sb.from('mentorships').select('mentor_email,mentee_name,status'),
-      sb.from('dept_targets').select('period,dept,target')
+      sb.from('dept_targets').select('period,dept,target'),
+      sb.rpc('c1_chuan')
     ]).then(function(res){
       for(var i=0;i<res.length;i++){ if(res[i].error && i<6){ notAllowed('Lỗi tải dữ liệu: '+res[i].error.message); return; } }
       DATA.people=res[0].data||[]; DATA.progress=res[1].data||[]; DATA.revenues=res[2].data||[];
@@ -143,6 +144,7 @@
       // map tiến độ tick theo email
       DATA.progByEmail={};
       DATA.progress.forEach(function(r){ if(!r.done)return; var e=(r.email||'').toLowerCase(); (DATA.progByEmail[e]=DATA.progByEmail[e]||{})[r.item_key]=true; });
+      DATA.c1={}; (res[8].data||[]).forEach(function(x){ DATA.c1[x.email]=x; });
       DATA.ckTotal=(DATA.items||[]).length||71;
       DATA.D1='Kiến thức kỹ năng chuyên môn';
       var mine=DATA.people.filter(function(p){return p.email.toLowerCase()===ME.email.toLowerCase();})[0]||{};
@@ -198,8 +200,9 @@
     return order.map(function(dom){
       var comps=byDom[dom]; var sum=0;
       LEVELS4.forEach(function(lv){
-        var frac;
+        var frac, cm=lv==='c1'? CLF.c1Mang(DATA.c1[(email||'').toLowerCase()],dom) : null;
         if(dom===DATA.D1 && lv==='c1'){ frac=ckFracC1(email); }
+        else if(cm!==null){ frac=cm; }
         else { var done=0; comps.forEach(function(c){ if(d['clf_'+lv+'_comp_'+c.id]) done++; }); frac=comps.length? done/comps.length:0; }
         sum+=WLV[lv]*frac;
       });
@@ -229,6 +232,12 @@
       var comps=(DATA.comps||[]).filter(function(c){return c.domain===dom;});
       ['c1','c2','c3','c4'].forEach(function(lv){
         if(dom===DATA.D1 && lv==='c1') return;
+        if(lv==='c1' && CLF.c1Mang(null,dom)!==null){
+          var x=DATA.c1[(email||'').toLowerCase()]; if(!x) return;
+          var ch=CLF.c1Chuan(x), ix={'Quản lý khách hàng & dữ liệu':[1],'Thái độ & tố chất cá nhân':[3,4],'Lãnh đạo & phát triển đội ngũ':[2]}[dom]||[];
+          ix.forEach(function(i){ if(!ch[i].ok && items.length<3) items.push({name:ch[i].t, pb:'Đang '+ch[i].v.toLowerCase()}); });
+          return;
+        }
         for(var i=0;i<comps.length&&items.length<3;i++){ var c=comps[i]; if(!d['clf_'+lv+'_comp_'+c.id]){ var pb=''; if(window.CLF&&CLF.COMPETENCIES){ var cc=CLF.COMPETENCIES.filter(function(x){return x.id===c.id;})[0]; if(cc&&cc.playbook) pb=cc.playbook[lv]||''; } items.push({name:c.name+(lv!=='c1'?' · chuẩn '+LVN[lv]:''), pb:pb}); } }
       });
       return items;

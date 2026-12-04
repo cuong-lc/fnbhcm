@@ -104,15 +104,17 @@
         sb.from('role_assignments').select('email,full_name,level,dept'),
         progPage(0),
         sb.from('competencies').select('id,name,domain,sort').order('sort'),
-        sb.from('checklist_items').select('id').eq('level','c1')
+        sb.from('checklist_items').select('id').eq('level','c1'),
+        sb.rpc('c1_chuan')
       ]).then(function(r){
+        var c1={}; (r[4].data||[]).forEach(function(x){ c1[x.email]=x; });
         var people=(r[0].data||[]), prog=(r[1].data||[]), comps=(r[2].data||[]), ckTotal=(r[3].data||[]).length||71;
         var doneBy={}, lastBy={};
         prog.forEach(function(x){ var e=(x.email||'').toLowerCase(); if(x.done)(doneBy[e]=doneBy[e]||{})[x.item_key]=true; var t=x.updated_at?Date.parse(x.updated_at):0; if(t&&(!lastBy[e]||t>lastBy[e]))lastBy[e]=t; });
         var domOrder=[],byDom={};
         comps.forEach(function(c){ if(domOrder.indexOf(c.domain)<0)domOrder.push(c.domain); (byDom[c.domain]=byDom[c.domain]||[]).push(c); });
         function ckFrac(e){ var d=doneBy[e]||{},n=0; for(var k in d){ if(k.indexOf('clf_c1_ck_')===0)n++; } return ckTotal?Math.min(1,n/ckTotal):0; }
-        function compScore(e,c){ var d=doneBy[e]||{},sum=0; LV4.forEach(function(lv){ var f; if(c.domain===D1&&lv==='c1')f=ckFrac(e); else f=d['clf_'+lv+'_comp_'+c.id]?1:0; sum+=WLV[lv]*f; }); return sum; }
+        function compScore(e,c){ var d=doneBy[e]||{},sum=0; LV4.forEach(function(lv){ var f, cm=lv==='c1'?CLF.c1Mang(c1[e],c.domain):null; if(c.domain===D1&&lv==='c1')f=ckFrac(e); else if(cm!==null)f=cm; else f=d['clf_'+lv+'_comp_'+c.id]?1:0; sum+=WLV[lv]*f; }); return sum; }
         function domScore(e,dom){ var cs=byDom[dom],s=0; cs.forEach(function(c){s+=compScore(e,c);}); return cs.length?s/cs.length:0; }
         function overall(e){ var s=0; domOrder.forEach(function(dom){s+=domScore(e,dom);}); return domOrder.length?s/domOrder.length:0; }
 
@@ -318,8 +320,8 @@
 </main>
 
 <footer class="foot" id="foot"></footer>
-<script src="framework-data.js?v=12041800"></script>
-<script src="app.js?v=12041800"></script>
+<script src="framework-data.js?v=12041900"></script>
+<script src="app.js?v=12041900"></script>
 <script src="hub-home.js?v=12041100"></script>
 <script src="quotes.js?v=11161650"></script>
 <script src="hub-extra.js?v=12041500"></script>

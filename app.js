@@ -371,11 +371,11 @@
     const hasCk = !!(CLF.CHECKLISTS || {})[lv.id];
     const secs = [];
     if (lv.gate) secs.push(["sec-gate", "Tiêu chuẩn"]);
-    secs.push(["sec-kpi", "KPI"]);
+    if (lv.id !== "c1") secs.push(["sec-kpi", "KPI"]);
     if (lv.managerSkills) secs.push(["sec-ms", "Kỹ năng quản lý"]);
     secs.push(["sec-comp", "Năng lực"]);
     if (lv.valueStages) secs.push(["sec-cv", "Giá trị cốt lõi"]);
-    secs.push(["sec-promote", lv.reviewBased ? "Điều kiện cần" : "Điều kiện lên cấp"]);
+    secs.push(["sec-promote", lv.id === "c1" ? "Chuẩn lên cấp" : lv.reviewBased ? "Điều kiện cần" : "Điều kiện lên cấp"]);
     if (lv.reviewBased && lv.appointment) secs.push(["sec-appoint", "Bổ nhiệm"]);
     html += `<nav class="secnav">${secs.map((s) => `<a href="#${s[0]}">${esc(s[1])}</a>`).join("")}</nav>`;
 
@@ -557,6 +557,7 @@
     if (lv.id === "c1") foldC1(main, head, lv);
   }
 
+  const C1_GROUPS = ["d1", "d2"];
   // Cấp 1: đầu trang gọn 1 dòng, 1 thẻ tiến độ, mọi phần còn lại thành dòng xổ xuống
   function foldC1(main, head, lv) {
     head.classList.add("slim");
@@ -574,22 +575,18 @@
     pw.classList.add("c1p"); pw.querySelector(".ptxt").textContent = "Tiến độ Cấp 1"; q("#resetBtn").remove();
     const pb = pw.querySelector(".btn"); pb.className = "btn ghost"; pb.textContent = "🖨️"; pb.title = "In / Lưu PDF"; pb.setAttribute("aria-label", "In / Lưu PDF");
     if (nx) pw.appendChild(nx);
-    // 5 nhóm năng lực
+    // Cấp 1 chỉ giữ 2 nhóm tự học: kiến thức và kỹ năng bán hàng
     const oldH = q("h2#sec-comp"), sub = oldH.nextElementSibling;
     oldH.before(box);
     GROUPS.forEach((g, i) => {
       const el = main.querySelector(`.grp-prog[data-grp="${g.id}"]`).closest(".grp");
       const body = [].slice.call(el.children, 1);
-      fold("", g.name, `<span class="grp-prog" data-grp="${g.id}"></span>`, body, i === 0);
+      if (C1_GROUPS.includes(g.id)) fold("", g.name, `<span class="grp-prog" data-grp="${g.id}"></span>`, body, i === 0);
       el.remove();
     });
     oldH.remove(); sub.remove();
-    // điều kiện lên cấp, KPI, giá trị cốt lõi
-    const pr = q(".promote"); pr.removeAttribute("id");
-    const pd = fold("sec-promote", "Điều kiện lên cấp", "", [pr.querySelector("ul")]); pd.querySelector("ul").className = "c1pr"; pr.remove();
-    const cnt = () => { const a = pd.querySelectorAll("input"); pd.querySelector(".c1n").textContent = [].filter.call(a, (x) => x.checked).length + "/" + a.length; };
-    pd.addEventListener("change", cnt); cnt();
-    const kh = q("h2#sec-kpi"), kp = q(".kpis"); kh.nextElementSibling.remove(); kh.remove(); fold("sec-kpi", "KPI của cấp này", "Để đọc", [kp]);
+    q(".promote").remove(); const kh = q("h2#sec-kpi"); kh.nextElementSibling.remove(); kh.remove(); q(".kpis").remove();
+    chuanC1(fold("sec-promote", "Chuẩn lên Chuyên gia", "", []));
     const ch = q("h2#sec-cv"); if (ch) { const cs = ch.nextElementSibling; ch.remove(); fold("sec-cv", "Giá trị cốt lõi", "Để đọc", [cs, q(".vstage"), q(".cv-list")]); }
     // hàng nút và link tìm kiếm: mở mục rồi cuộn tới
     const go = (id) => {
@@ -604,11 +601,53 @@
     updateC1(lv);
   }
 
-  // Tiến độ Cấp 1 = 105 mục (quiz + tự tích) + 11 ô năng lực của 4 nhóm còn lại
+  // Chuẩn lên Chuyên gia: nhân viên thấy 5 dòng của mình; trưởng phòng, GĐTT thấy bảng cả phòng và tick
+  function chuanC1(box) {
+    const body = box.querySelector(".c1b"), num = box.querySelector(".c1n");
+    const me = ((window.CLF_USER || {}).email || "").toLowerCase(), lvl = (window.CLF_PROFILE || {}).level, boss = lvl === "c4", mgr = boss || lvl === "c3";
+    body.innerHTML = `<p class="c1x">Đang tải…</p>`;
+    if (!window.SB) return;
+    const fail = () => { body.innerHTML = `<p class="c1x">Chưa tải được, tải lại trang giúp nhé.</p>`; };
+    window.SB.rpc("c1_chuan").then((r) => {
+      if (r.error) return fail();
+      const rows = r.data || [], ky = rows[0] && rows[0].ky ? "T" + +rows[0].ky.slice(5) + "/" + rows[0].ky.slice(0, 4) : "";
+      if (!mgr) {
+        const x = rows.find((y) => y.email === me);
+        if (!x) { body.innerHTML = `<p class="c1x">Chưa có dữ liệu của bạn.</p>`; return; }
+        const c = CLF.c1Chuan(x);
+        num.textContent = c.filter((y) => y.ok).length + "/" + c.length;
+        body.innerHTML = c.map((y) => `<div class="c1c${y.ok ? " ok" : ""}"><i>${y.ok ? "✓" : ""}</i><span><b>${esc(y.t)}</b><small>${esc(y.d.replace("{ky}", ky))}</small></span><em>${esc(y.v)}</em></div>`).join("");
+        return;
+      }
+      const list = rows.filter((x) => x.level === "c1");
+      const sum = () => { num.textContent = list.filter((x) => CLF.c1Chuan(x).every((y) => y.ok)).length + "/" + list.length + " bạn đủ 5 chuẩn"; };
+      const bx = (x, code, on, can, lab) => `<input type="checkbox" data-e="${esc(x.email)}" data-c="${code}" aria-label="${esc(lab + " · " + (x.full_name || x.email))}" ${on ? "checked" : ""} ${can && x.email !== me ? "" : "disabled"}>`;
+      const tr = (x) => {
+        const c = CLF.c1Chuan(x), td = (i, h) => `<td class="${c[i].ok ? "ok" : ""}">${h}</td>`;
+        return `<tr><th>${esc(x.full_name || x.email)}<small>${c.filter((y) => y.ok).length}/5</small></th>${td(0, `${x.sp1}/77<small>${x.sp2}/15 · ${x.sp3}/4</small>`)}${td(1, x.rev + "/3")}${td(2, x.kem + "/3")}${td(3, bx(x, "gtcl", x.gtcl, true, "Nội quy và GTCL"))}${td(4, [1, 2, 3].map((n) => bx(x, "dg" + n, (x.dg || []).includes(n), boss, "Đóng góp " + n)).join(""))}</tr>`;
+      };
+      const depts = list.map((x) => x.dept).filter((d, i, a) => a.indexOf(d) === i);
+      body.innerHTML = `<p class="c1x">Doanh thu tính tới ${esc(ky)}. Cột Nội quy do trưởng phòng hoặc GĐTT tick, cột Đóng góp chỉ GĐTT tick.</p><div class="c1t"><table><thead><tr><th>Nhân viên</th><td>Sản phẩm</td><td>Doanh thu<small>3 tháng liền</small></td><td>Kèm<small>lên chính thức</small></td><td>Nội quy<small>và GTCL</small></td><td>Đóng góp</td></tr></thead>${depts.map((d) => `<tbody><tr class="dp"><th colspan="6">${esc(d)}</th></tr>${list.filter((x) => x.dept === d).map(tr).join("")}</tbody>`).join("")}</table></div>`;
+      sum();
+      body.addEventListener("change", (e) => {
+        const b = e.target; if (!b.dataset.c) return;
+        const x = list.find((y) => y.email === b.dataset.e), on = b.checked, n = +b.dataset.c.slice(2);
+        b.disabled = true;
+        const undo = () => { b.checked = !on; b.disabled = false; alert("Chưa lưu được, thử lại giúp nhé."); };
+        window.SB.rpc("c1_tick", { p_email: x.email, p_code: b.dataset.c, p_on: on }).then((r2) => {
+          if (r2.error) return undo();
+          if (b.dataset.c === "gtcl") x.gtcl = on; else x.dg = (x.dg || []).filter((k) => k !== n).concat(on ? [n] : []);
+          const row = b.closest("tr"), t = document.createElement("tbody"); t.innerHTML = tr(x); row.replaceWith(t.firstElementChild); sum();
+        }, undo);
+      });
+    }, fail);
+  }
+
+  // Tiến độ Cấp 1 = 105 mục (quiz + tự tích) + 3 ô Kỹ năng bán hàng
   function updateC1(lv) {
     const on = (k) => store.get(k) === "1";
     let T = 0, D = 0;
-    GROUPS.forEach((g) => {
+    GROUPS.filter((g) => C1_GROUPS.includes(g.id)).forEach((g) => {
       let t = 0, d = 0;
       if (g.id === "d1") CLF.CHECKLISTS.c1.forEach((p, pi) => p.categories.forEach((c, ci) => c.items.forEach((it, ii) => { t++; if (on(CLF.ckKey("c1", pi, ci, ii, it))) d++; })));
       else COMPETENCIES.forEach((c) => { if (c.group === g.id) { t++; if (on(`clf_${lv.id}_comp_${c.id}`)) d++; } });

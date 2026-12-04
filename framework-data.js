@@ -24,12 +24,7 @@ const LEVELS = [
         "Đạt 100% chuẩn nhập liệu CRM"
       ]
     },
-    nextChecklist: [
-      "3 tháng liên tiếp đạt KPI hoạt động",
-      "Tự chốt được đơn đúng quy trình",
-      "Pass bài kiểm tra kiến thức sản phẩm",
-      "Dữ liệu CRM đạt chuẩn (đầy đủ, đúng hạn)"
-    ]
+    nextChecklist: [] // Cấp 1 dùng 5 chuẩn đo được: CLF.c1Chuan + hàm c1_chuan() trong DB
   },
   {
     id: "c2", order: 2, title: "Chuyên gia Kinh doanh", short: "Chuyên gia",
@@ -594,4 +589,21 @@ const CORE_VALUES = [
 // Mã lưu tiến độ của 1 mục checklist: ô sản phẩm theo mã ô, mục khác theo vị trí
 const ckKey = (lv, pi, ci, ii, it) => it && it.k ? `clf_${lv}_ck_sp_${it.k}` : `clf_${lv}_ck_${pi}_${ci}_${ii}`;
 
-window.CLF = { ckKey, LEVELS, GROUPS, COMPETENCIES, CHECKLISTS, VALUE_STAGES, CORE_VALUES };
+// 5 chuẩn lên Chuyên gia, x là 1 dòng của hàm c1_chuan() trong DB. {ky} = tháng doanh thu đã chốt gần nhất
+const c1Chuan = (x) => {
+  const dg = (x.dg || []).length;
+  return [
+    { t: "Rành sản phẩm đủ 3 chặng", d: "77 ô quiz, 15 phần thao tác và 4 tình huống tư vấn do trưởng phòng chấm", v: `${x.sp1}/77 ô · ${x.sp2}/15 · ${x.sp3}/4`, ok: x.sp1 >= 77 && x.sp2 >= 15 && x.sp3 >= 4 },
+    { t: "Doanh thu đạt chuẩn 3 tháng liền", d: "35tr/tháng nếu vào làm dưới 1 năm, 60tr/tháng nếu từ 1 năm. Tính tới {ky}", v: `${x.rev}/3 tháng`, ok: x.rev >= 3 },
+    { t: "Kèm 3 nhân sự lên chính thức", d: "Bạn là mentor chính", v: `${x.kem}/3 bạn`, ok: x.kem >= 3 },
+    { t: "Không vi phạm nội quy, áp dụng tốt giá trị cốt lõi", d: "Trưởng phòng xác nhận", v: x.gtcl ? "Đạt" : "Chờ xác nhận", ok: !!x.gtcl },
+    { t: "Tích cực đóng góp các hạng mục khác", d: "Giám đốc trung tâm ghi nhận", v: `${dg}/3`, ok: dg >= 3 }
+  ];
+};
+// % Cấp 1 của 3 mảng không còn tự tích, lấy từ chuẩn ở trên. Mảng khác trả null (tính theo tick như cũ)
+const c1Mang = (x, domain) => {
+  const d3 = { "Quản lý khách hàng & dữ liệu": (y) => y.rev / 3, "Thái độ & tố chất cá nhân": (y) => ((y.gtcl ? 1 : 0) + (y.dg || []).length) / 4, "Lãnh đạo & phát triển đội ngũ": (y) => y.kem / 3 }[domain];
+  return d3 ? (x ? Math.min(1, d3(x)) : 0) : null;
+};
+
+window.CLF = { ckKey, c1Chuan, c1Mang, LEVELS, GROUPS, COMPETENCIES, CHECKLISTS, VALUE_STAGES, CORE_VALUES };
