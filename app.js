@@ -430,7 +430,7 @@
           <span class="grp-prog" data-grp="${g.id}"></span>
         </div>`;
       if (lv.id === 'c1' && g.id === 'd1' && ckData) {
-        html += `<div class="sub" style="margin:2px 0 8px">3 nhóm: Sản phẩm (sáng khi đạt quiz) · Triển khai · Kỹ năng khác (tự tích).</div>`;
+        html += `<div class="sub" style="margin:2px 0 8px">Sản phẩm sáng khi đạt quiz. Triển khai và Kỹ năng khác tự tích.</div>`;
         ckData.forEach((p, pi) => {
           html += `<details class="ck-part"><summary><span class="ck-pt">${esc(p.part)}</span><span class="ck-count" data-part="${pi}"></span></summary>`;
           if (p.quiz) { html += quizPart(p) + "</details>"; return; }
@@ -554,6 +554,70 @@
     updateProgress(lv);
     if (ckData) updateChecklist(lv);
     if (lv.managerSkills) updateManagerSkills(lv);
+    if (lv.id === "c1") foldC1(main, head, lv);
+  }
+
+  // Cấp 1: đầu trang gọn 1 dòng, 1 thẻ tiến độ, mọi phần còn lại thành dòng xổ xuống
+  function foldC1(main, head, lv) {
+    head.classList.add("slim");
+    head.innerHTML = `<div class="wrap"><h1>Cấp 1 · ${esc(lv.title)}</h1><p class="role">Làm đúng quy trình, đạt KPI hoạt động cơ bản</p></div>`;
+    const q = (s) => main.querySelector(s);
+    const box = document.createElement("div"); box.className = "c1box"; box.id = "sec-comp";
+    const fold = (id, title, count, nodes, open) => {
+      const d = document.createElement("details"); d.className = "c1g"; if (id) d.id = id; d.open = !!open;
+      d.innerHTML = `<summary><h3 data-toc="${esc(title)}">${esc(title)}</h3><span class="c1n">${count}</span></summary><div class="c1b"></div>`;
+      nodes.forEach((n) => n && d.lastElementChild.appendChild(n));
+      box.appendChild(d); return d;
+    };
+    // thẻ tiến độ + ô học tiếp, bỏ nút Đặt lại
+    const pw = q(".progress-wrap"), nx = q(".spq-next");
+    pw.classList.add("c1p"); pw.querySelector(".ptxt").textContent = "Tiến độ Cấp 1"; q("#resetBtn").remove();
+    const pb = pw.querySelector(".btn"); pb.className = "btn ghost"; pb.textContent = "🖨️"; pb.title = "In / Lưu PDF"; pb.setAttribute("aria-label", "In / Lưu PDF");
+    if (nx) pw.appendChild(nx);
+    // 5 nhóm năng lực
+    const oldH = q("h2#sec-comp"), sub = oldH.nextElementSibling;
+    oldH.before(box);
+    GROUPS.forEach((g, i) => {
+      const el = main.querySelector(`.grp-prog[data-grp="${g.id}"]`).closest(".grp");
+      const body = [].slice.call(el.children, 1);
+      fold("", g.name, `<span class="grp-prog" data-grp="${g.id}"></span>`, body, i === 0);
+      el.remove();
+    });
+    oldH.remove(); sub.remove();
+    // điều kiện lên cấp, KPI, giá trị cốt lõi
+    const pr = q(".promote"); pr.removeAttribute("id");
+    const pd = fold("sec-promote", "Điều kiện lên cấp", "", [pr.querySelector("ul")]); pd.querySelector("ul").className = "c1pr"; pr.remove();
+    const cnt = () => { const a = pd.querySelectorAll("input"); pd.querySelector(".c1n").textContent = [].filter.call(a, (x) => x.checked).length + "/" + a.length; };
+    pd.addEventListener("change", cnt); cnt();
+    const kh = q("h2#sec-kpi"), kp = q(".kpis"); kh.nextElementSibling.remove(); kh.remove(); fold("sec-kpi", "KPI của cấp này", "Để đọc", [kp]);
+    const ch = q("h2#sec-cv"); if (ch) { const cs = ch.nextElementSibling; ch.remove(); fold("sec-cv", "Giá trị cốt lõi", "Để đọc", [cs, q(".vstage"), q(".cv-list")]); }
+    // hàng nút và link tìm kiếm: mở mục rồi cuộn tới
+    const go = (id) => {
+      const t = id && byId(id); if (!t) return;
+      for (let p = t; p && p !== main; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+      const bar = q(".secnav");
+      const y = t.getBoundingClientRect().top + window.scrollY - (parseInt(getComputedStyle(bar).top, 10) || 0) - bar.offsetHeight - 8;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    };
+    q(".secnav").addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) { e.preventDefault(); go(a.getAttribute("href").slice(1)); } });
+    if (location.hash) setTimeout(() => go(decodeURIComponent(location.hash.slice(1))), 300);
+    updateC1(lv);
+  }
+
+  // Tiến độ Cấp 1 = 109 mục (quiz + tự tích) + 11 ô năng lực của 4 nhóm còn lại
+  function updateC1(lv) {
+    const on = (k) => store.get(k) === "1";
+    let T = 0, D = 0;
+    GROUPS.forEach((g) => {
+      let t = 0, d = 0;
+      if (g.id === "d1") CLF.CHECKLISTS.c1.forEach((p, pi) => p.categories.forEach((c, ci) => c.items.forEach((it, ii) => { t++; if (on(CLF.ckKey("c1", pi, ci, ii, it))) d++; })));
+      else COMPETENCIES.forEach((c) => { if (c.group === g.id) { t++; if (on(`clf_${lv.id}_comp_${c.id}`)) d++; } });
+      const el = document.querySelector(`.grp-prog[data-grp="${g.id}"]`); if (el) el.textContent = d + "/" + t;
+      T += t; D += d;
+    });
+    const pct = Math.round(D / T * 100), f = byId("barFill"), p = byId("barPct");
+    if (f) f.style.width = pct + "%";
+    if (p) p.textContent = pct + "% (" + D + "/" + T + ")";
   }
 
   // Phần Sản phẩm ở Cấp 1: 3 chặng + 15 nhóm, ô sáng theo quiz của trang san-pham.html
@@ -624,9 +688,11 @@
       const pi = +el.dataset.part;
       el.textContent = partDone[pi] + "/" + partTotals[pi];
     });
+    if (lv.id === "c1") updateC1(lv);
   }
 
   function updateProgress(lv) {
+    if (lv.id === "c1") return updateC1(lv);
     const total = COMPETENCIES.length;
     let done = 0;
     COMPETENCIES.forEach((c) => { if (store.get(`clf_${lv.id}_comp_${c.id}`) === "1") done++; });
@@ -843,6 +909,7 @@
       el.querySelector(".tk-t").style.setProperty("--tkd", Math.max(25, items.length * 9) + "s");
       el.onclick = () => { const f = document.getElementById("hub-feed"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); else location.href = "index.html#hub-feed"; };
       bar.appendChild(el);
+      document.querySelectorAll(".secnav").forEach((n) => { n.style.top = bar.offsetHeight + "px"; }); // thanh trên cao thêm, hàng nút không bị che
     }).catch(() => {});
   }
 
