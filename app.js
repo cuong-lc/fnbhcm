@@ -248,7 +248,7 @@
       }
       // Checklist Cấp 1
       if (lv === "c0" || lv === "c1") {
-        const done = (r[4].data || []).length, left = Math.max(0, 109 - done); // 77 ô sản phẩm + 32 mục tự tích
+        const done = (r[4].data || []).length, left = Math.max(0, 105 - done); // 77 ô sản phẩm + 28 mục tự tích
         if (left) items.push({ act: 1, icon: "✅", text: "Còn " + left + " mục Cấp 1 chưa xong", href: "cap-1-nhan-vien.html" });
       }
       // Sự kiện đang chạy → xem lại popup
@@ -604,7 +604,7 @@
     updateC1(lv);
   }
 
-  // Tiến độ Cấp 1 = 109 mục (quiz + tự tích) + 11 ô năng lực của 4 nhóm còn lại
+  // Tiến độ Cấp 1 = 105 mục (quiz + tự tích) + 11 ô năng lực của 4 nhóm còn lại
   function updateC1(lv) {
     const on = (k) => store.get(k) === "1";
     let T = 0, D = 0;

@@ -502,10 +502,6 @@ const CHECKLISTS = {
           { n: "Máy tính khách sẵn có", d: "Tải app, một số trường hợp phát sinh, kết nối thiết bị khác." },
           { n: "Điện thoại khách sẵn có", d: "Tải app, một số trường hợp phát sinh, kết nối thiết bị khác." },
           { n: "App trên máy bán hàng (Android)", d: "Hiểu và thao tác được tất cả các mục trên app." }
-        ]},
-        { cat: "App bán hàng", items: [
-          { n: "App FNB Quản lý" }, { n: "App FNB Phục vụ" },
-          { n: "App FNB Bar/bếp" }, { n: "App FNB Thu Ngân (Windows)" }
         ]}
       ]
     },
