@@ -620,6 +620,7 @@
         return;
       }
       const list = rows.filter((x) => x.level === "c1");
+      if (!list.length) { body.innerHTML = `<p class="c1x">Tài khoản này chưa gắn với phòng nào có nhân viên Cấp 1.</p>`; return; }
       const sum = () => { num.textContent = list.filter((x) => CLF.c1Chuan(x).every((y) => y.ok)).length + "/" + list.length + " bạn đủ 5 chuẩn"; };
       const bx = (x, code, on, can, lab) => `<input type="checkbox" data-e="${esc(x.email)}" data-c="${code}" aria-label="${esc(lab + " · " + (x.full_name || x.email))}" ${on ? "checked" : ""} ${can && x.email !== me ? "" : "disabled"}>`;
       const tr = (x) => {

@@ -68,7 +68,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="config.js?v=11270830"></script>
-<script src="framework-data.js?v=12041900"></script>
+<script src="framework-data.js?v=12041930"></script>
 <script>
   var sb = supabase.createClient(SUPA.URL, SUPA.ANON_KEY);
   if(new URLSearchParams(location.search).get('embed')){ var _st=document.createElement('style'); _st.textContent='header.h{display:none}.wrap{padding-top:4px!important}'; document.head.appendChild(_st); }
@@ -232,7 +232,7 @@
       var comps=(DATA.comps||[]).filter(function(c){return c.domain===dom;});
       ['c1','c2','c3','c4'].forEach(function(lv){
         if(dom===DATA.D1 && lv==='c1') return;
-        if(lv==='c1' && CLF.c1Mang(null,dom)!==null){
+        if(lv==='c1' && CLF.c1Mang(DATA.c1[(email||'').toLowerCase()],dom)!==null){
           var x=DATA.c1[(email||'').toLowerCase()]; if(!x) return;
           var ch=CLF.c1Chuan(x), ix={'Quản lý khách hàng & dữ liệu':[1],'Thái độ & tố chất cá nhân':[3,4],'Lãnh đạo & phát triển đội ngũ':[2]}[dom]||[];
           ix.forEach(function(i){ if(!ch[i].ok && items.length<3) items.push({name:ch[i].t, pb:'Đang '+ch[i].v.toLowerCase()}); });

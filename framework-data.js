@@ -600,10 +600,10 @@ const c1Chuan = (x) => {
     { t: "Tích cực đóng góp các hạng mục khác", d: "Giám đốc trung tâm ghi nhận", v: `${dg}/3`, ok: dg >= 3 }
   ];
 };
-// % Cấp 1 của 3 mảng không còn tự tích, lấy từ chuẩn ở trên. Mảng khác trả null (tính theo tick như cũ)
+// % Cấp 1 của 3 mảng không còn tự tích, lấy từ chuẩn ở trên. Mảng khác và người từ Cấp 2 trở lên trả null (tính theo tick như cũ)
 const c1Mang = (x, domain) => {
   const d3 = { "Quản lý khách hàng & dữ liệu": (y) => y.rev / 3, "Thái độ & tố chất cá nhân": (y) => ((y.gtcl ? 1 : 0) + (y.dg || []).length) / 4, "Lãnh đạo & phát triển đội ngũ": (y) => y.kem / 3 }[domain];
-  return d3 ? (x ? Math.min(1, d3(x)) : 0) : null;
+  return d3 && !(x && x.level > "c1") ? (x ? Math.min(1, d3(x)) : 0) : null;
 };
 
 window.CLF = { ckKey, c1Chuan, c1Mang, LEVELS, GROUPS, COMPETENCIES, CHECKLISTS, VALUE_STAGES, CORE_VALUES };
