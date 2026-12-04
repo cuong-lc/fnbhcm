@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rành sản phẩm · 3 chặng · FNBHCM HUB</title>
+<style>
+  :root{
+    --bg:#FFFCF5;--card:#FFFFFF;--ink:#17130D;--muted:#6B6150;
+    --gold:#D4A94C;--gold2:#F0D48A;--gold-d:#8A6216;--line:#ECE4D5;
+    --ok:#0A7A3A;--ok-bg:#DDF7E7;--err:#C92A2A;--err-bg:#FFE5E5;
+    --warn:#7A4F00;--warn-bg:#FFF3D6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  button,input,select,textarea{font-family:inherit}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .top{background:#17130D;color:#fff;padding:14px 16px;border-bottom:2px solid var(--gold)}
+  .wrap{max-width:1120px;margin:0 auto}
+  main.wrap{padding:0 14px 40px}
+  h1{font-weight:800;font-size:18px;color:#F0D48A;margin:0}
+  .sub{font-size:13px;color:#D8CCB4;margin-top:2px}
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+  .stage{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink)}
+  .stage:hover{border-color:var(--gold)}
+  .stage.on{background:#17130D;border-color:#17130D;color:#fff}
+  .stage b{font-size:15px;display:flex;justify-content:space-between;gap:8px}
+  .stage small{display:block;font-size:12.5px;opacity:.85;margin:3px 0 8px}
+  .track{height:7px;background:rgba(138,98,22,.18);border-radius:7px;overflow:hidden}
+  .stage.on .track{background:rgba(255,255,255,.25)}
+  .fill{height:100%;background:var(--ok)}
+  .stage.on .fill{background:var(--gold2)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:13.5px;border-radius:9px;padding:9px 13px;cursor:pointer}
+  .btn:hover{background:#FBF3E2}
+  .btn.pri{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:var(--gold)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sp{justify-content:space-between}
+  .msg{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+  .next{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  details.grp{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+  details.grp>summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:10px;list-style:none}
+  details.grp>summary::-webkit-details-marker{display:none}
+  details.grp>summary::before{content:'▸';color:var(--gold-d)}
+  details.grp[open]>summary::before{content:'▾'}
+  details.grp>summary span:first-child{flex:1}
+  .cnt{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .in{padding:0 14px 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:8px}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .card:hover{border-color:var(--gold)}
+  .card.passed{border-color:#8CE0AF;background:#F6FFF9}
+  .card b{font-size:14px}
+  .badge{font-size:11.5px;font-weight:700;border-radius:12px;padding:2px 8px;display:inline-block}
+  .b-todo{background:#F4EFE4;color:var(--muted)}
+  .b-pass{background:var(--ok-bg);color:var(--ok)}
+  .b-fail{background:var(--warn-bg);color:var(--warn)}
+  ul{margin:6px 0;padding-left:20px}
+  li{margin:3px 0}
+  .p{font-size:14px;margin:6px 0}
+  .lb{font-size:13px;font-weight:800;margin-top:10px}
+  .qcard{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .qcard.wrong{border-color:var(--err);background:#FFF9F9}
+  .qcard.right{border-color:#8CE0AF;background:#F7FFF9}
+  .qt{font-weight:700;font-size:15px;margin-bottom:10px}
+  .qk{font-size:12.5px;color:var(--gold-d);font-weight:700;margin-bottom:3px}
+  .opt{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;background:#fff;margin-top:7px}
+  .opt:hover{border-color:var(--gold)}
+  .opt input{margin-top:3px;flex:none}
+  .opt.is-ok{border-color:var(--ok);background:var(--ok-bg);font-weight:600}
+  .opt.is-bad{border-color:var(--err);background:var(--err-bg)}
+  .exp{margin-top:9px;padding:9px 11px;border-radius:8px;background:#F7F3EA;font-size:13.5px}
+  .lnk{border:0;background:none;color:var(--gold-d);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px 0 0}
+  textarea{width:100%;min-height:62px;border:1px solid #DDD2BC;border-radius:8px;padding:8px;font-size:14px;resize:vertical;margin-top:6px}
+  .qfoot{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;position:sticky;bottom:10px;box-shadow:0 8px 24px rgba(23,19,13,.12)}
+  .tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:right;font-size:12.5px;color:var(--muted);padding:9px 12px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+  td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  th:first-child,td:first-child{text-align:left}
+  td .lnk{padding:0;font-size:14px;text-align:left}
+  select{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 10px;font-size:13.5px}
+  h2{font-size:16px;margin:20px 0 8px}
+  .chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:6px 0;cursor:pointer}
+  .chk input{margin-top:3px;flex:none}
+  .mut{color:var(--muted);font-size:13px}
+  .item{border-top:1px solid var(--line);padding:9px 0;font-size:14px}
+  .item:first-child{border-top:0}
+  [hidden]{display:none!important}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#17130D">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=11270830"></script>
+<script src="auth.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Rành sản phẩm</h1>
+  <div class="sub">Hiểu từng tính năng, tự tay làm được, rồi tư vấn cho khách.</div>
+</div></header>
+<main class="wrap">
+  <div id="warn" class="msg" role="status" hidden></div>
+  <nav id="stages" class="stages" aria-label="Các chặng"></nav>
+  <section id="view"><p class="mut">Đang tải…</p></section>
+</main>
+<script src="sp-data.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  var DRAW = 6;                       // số câu bốc mỗi lần
+  var GROUPS = SP.groups, DEMOS = SP.demos, SCORE = SP.score;
+  var ITEMS = {}, TOTAL = 0;
+  GROUPS.forEach(function(g){ g.items.forEach(function(it){ it.g = g; ITEMS[it.k] = it; TOTAL++; }); });
+
+  var me = '', myName = '', myDept = '', level = '', mgr = false;
+  var logs = [], confs = [], notes = [], people = [];
+  var tab = 1, quiz = null, person = '', dept = '', openGrp = {};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function dm(t){ var d=new Date(t); return d.getDate()+'/'+(d.getMonth()+1); }
+  function sDept(d){ return String(d||'').replace('Phòng ','').replace(' HCM',''); }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)),t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function warn(t){ $('warn').textContent=t||''; $('warn').hidden=!t; }
+
+  async function fetchAll(table, order){
+    var out=[], from=0;
+    for(;;){
+      var q = SB.from(table).select('*');
+      order.forEach(function(c){ q = q.order(c); });
+      var r = await q.range(from, from+999);
+      if(r.error) throw r.error;
+      out = out.concat(r.data||[]);
+      if(!r.data || r.data.length<1000) return out;
+      from += 1000;
+    }
+  }
+
+  /* Rớt mạng lúc nộp bài: giữ lại trên máy, lần sau mở trang thì gửi tiếp */
+  function qKey(){ return 'sp_queue_'+me; }
+  function getQ(){ try{ return JSON.parse(localStorage.getItem(qKey())||'[]'); }catch(e){ return []; } }
+  function setQ(a){ try{ localStorage.setItem(qKey(), JSON.stringify(a)); }catch(e){} }
+  async function flushQ(){
+    var a = getQ(), left = [];
+    for(var i=0;i<a.length;i++){
+      var err = null;
+      try{ err = (await SB.from('sp_quiz_log').insert(a[i])).error; }catch(e){ err = e; }
+      if(err) left.push(a[i]);
+    }
+    if(a.length) setQ(left);
+    return left;
+  }
+
+  /* ===== Tính tiến độ ===== */
+  function passDates(email){              // ô -> ngày đạt đầu tiên
+    var m = {};
+    logs.forEach(function(l){ if(l.email===email && l.passed && ITEMS[l.item_key] && (!m[l.item_key] || l.created_at<m[l.item_key])) m[l.item_key]=l.created_at; });
+    return m;
+  }
+  function conf(email, stage, code){ return confs.find(function(c){ return c.email===email && c.stage===stage && c.code===code; }); }
+  function nConf(email, stage){
+    var list = stage===2 ? GROUPS : DEMOS;
+    return list.filter(function(x){ var c=conf(email,stage,x.c); return c && c.passed; }).length;
+  }
+  function badge(c){
+    if(!c) return '<span class="badge b-todo">Chưa làm</span>';
+    return c.passed ? '<span class="badge b-pass">Đạt '+dm(c.updated_at)+'</span>' : '<span class="badge b-fail">Cần làm lại</span>';
+  }
+
+  /* ===== Thanh chặng ===== */
+  function drawStages(){
+    var a = [
+      [1,'1. Hiểu','Trả lời đúng hết câu hỏi của từng ô', Object.keys(passDates(me)).length, TOTAL],
+      [2,'2. Làm được','Làm trên máy demo, trưởng phòng xác nhận', nConf(me,2), GROUPS.length],
+      [3,'3. Tư vấn được','Demo cho trưởng phòng đóng vai khách', nConf(me,3), DEMOS.length]
+    ];
+    var h = a.map(function(s){
+      return '<button type="button" class="stage'+(tab===s[0]?' on':'')+'" data-tab="'+s[0]+'"'+(tab===s[0]?' aria-current="page"':'')+'><b><span>'+s[1]+'</span><span>'+s[3]+'/'+s[4]+'</span></b><small>'+s[2]+'</small><div class="track"><div class="fill" style="width:'+Math.round(s[3]/s[4]*100)+'%"></div></div></button>';
+    }).join('');
+    if(mgr) h += '<button type="button" class="stage'+(tab===4?' on':'')+'" data-tab="4"'+(tab===4?' aria-current="page"':'')+'><b>Theo dõi và xác nhận</b><small>'+(level==='c4'?'Cả trung tâm':'Nhân sự phòng mình')+'</small></button>';
+    $('stages').innerHTML = h;
+  }
+
+  function draw(){
+    drawStages();
+    $('stages').hidden = !!quiz;
+    if(quiz) return drawQuiz();
+    if(tab===1) drawS1(); else if(tab===2) drawS2(); else if(tab===3) drawS3(); else drawMgr();
+  }
+
+  /* ===== Chặng 1 ===== */
+  function drawS1(){
+    var pd = passDates(me), tried = {}, nextIt = null;
+    logs.forEach(function(l){ if(l.email===me) tried[l.item_key]=1; });
+    GROUPS.forEach(function(g){ g.items.forEach(function(it){ if(!nextIt && !pd[it.k]) nextIt = it; }); });
+    var h = nextIt
+      ? '<div class="next row sp"><div><div class="mut">Học tiếp</div><b>'+esc(nextIt.n)+'</b> <span class="mut">'+esc(nextIt.g.g)+'</span></div><button type="button" class="btn pri" data-quiz="'+esc(nextIt.k)+'">Làm bài</button></div>'
+      : '<div class="next"><b>Anh/chị đã đạt đủ '+TOTAL+' ô.</b> <span class="mut">Bấm vào ô bất kỳ để ôn lại.</span></div>';
+    GROUPS.forEach(function(g){
+      var n = g.items.filter(function(it){ return pd[it.k]; }).length;
+      var open = openGrp[g.c]!==undefined ? openGrp[g.c] : (nextIt && nextIt.g===g);
+      h += '<details class="grp" data-g="'+g.c+'"'+(open?' open':'')+'><summary><span>'+esc(g.g)+'</span><span class="cnt">'+n+'/'+g.items.length+'</span></summary><div class="in"><div class="grid">'+
+        g.items.map(function(it){
+          var b = pd[it.k] ? '<span class="badge b-pass">Đạt '+dm(pd[it.k])+'</span>' : tried[it.k] ? '<span class="badge b-fail">Chưa đạt</span>' : '<span class="badge b-todo">Chưa làm</span>';
+          return '<button type="button" class="card'+(pd[it.k]?' passed':'')+'" data-quiz="'+esc(it.k)+'"><b>'+esc(it.n)+'</b>'+b+'</button>';
+        }).join('')+'</div></div></details>';
+    });
+    $('view').innerHTML = h;
+  }
+
+  function startQuiz(k){
+    var it = ITEMS[k]; if(!it) return;
+    var idx = shuffle(it.q.map(function(_,i){ return i; })).slice(0, DRAW);
+    quiz = { it:it, done:false, busy:false, qs: idx.map(function(i){ return { i:i, o:shuffle([0,1,2,3]), pick:null }; }) };
+    draw(); window.scrollTo(0,0);
+  }
+  function myNote(k,i){ return notes.find(function(n){ return n.email===me && n.item_key===k && n.q_idx===i; }); }
+
+  function drawQuiz(){
+    var it = quiz.it, right = quiz.qs.filter(function(x){ return x.pick===it.q[x.i].a; }).length, n = quiz.qs.length;
+    var h = '<div class="row sp" style="margin:14px 0"><div><div class="mut">'+esc(it.g.g)+'</div><b style="font-size:17px">'+esc(it.n)+'</b></div><button type="button" class="btn" data-act="back">Về danh sách</button></div>';
+    if(quiz.done) h += right===n
+      ? '<div class="msg" style="background:var(--ok-bg);color:var(--ok)" role="status"><b>Đạt, đúng '+n+'/'+n+' câu.</b></div>'
+      : '<div class="msg" role="status"><b>Đúng '+right+'/'+n+' câu.</b> Đọc phần giải thích các câu sai rồi làm lại.</div>';
+    quiz.qs.forEach(function(x, no){
+      var q = it.q[x.i], ok = x.pick===q.a, nt = myNote(it.k,x.i);
+      h += '<div class="qcard'+(quiz.done?(ok?' right':' wrong'):'')+'" role="radiogroup" aria-labelledby="qt'+no+'"><div class="qk">Câu '+(no+1)+' · '+esc(q.t)+'</div><div class="qt" id="qt'+no+'">'+esc(q.q)+'</div>'+
+        x.o.map(function(oi){
+          var c = quiz.done ? (oi===q.a?' is-ok':(oi===x.pick?' is-bad':'')) : '';
+          return '<label class="opt'+c+'"><input type="radio" name="q'+no+'" data-no="'+no+'" value="'+oi+'"'+(x.pick===oi?' checked':'')+(quiz.done?' disabled':'')+'><span>'+esc(q.o[oi])+'</span></label>';
+        }).join('')+
+        (quiz.done ? '<div class="exp">'+esc(q.e)+'</div><button type="button" class="lnk" data-note="'+x.i+'">'+(nt?'Sửa góp ý':'Câu này chưa đúng? Góp ý')+'</button><div id="nb'+x.i+'" hidden><textarea maxlength="2000" aria-label="Góp ý cho câu này" placeholder="Chỗ nào chưa đúng, đúng phải là gì">'+esc(nt?nt.content:'')+'</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn" data-savenote="'+x.i+'">Lưu góp ý</button><span class="mut" role="status"></span></div></div>' : '')+
+        '</div>';
+    });
+    h += '<div class="qfoot row sp">'+(quiz.done
+      ? '<span class="mut">'+(right===n?'Làm lại để ôn cũng được.':'Lần sau câu hỏi và đáp án đổi thứ tự.')+'</span><span class="row"><button type="button" class="btn'+(right===n?'':' pri')+'" data-quiz="'+esc(it.k)+'">Làm lại</button>'+(right===n&&nextAfter(it)?'<button type="button" class="btn pri" data-quiz="'+esc(nextAfter(it).k)+'">Ô tiếp theo</button>':'')+'</span>'
+      : '<span class="mut" id="left"></span><button type="button" class="btn pri" data-act="submit" id="sub">Nộp bài</button>')+'</div>';
+    $('view').innerHTML = h;
+    if(!quiz.done) leftTxt();
+  }
+  function leftTxt(){
+    var l = quiz.qs.filter(function(x){ return x.pick===null; }).length;
+    $('left').textContent = l ? 'Còn '+l+' câu chưa chọn' : 'Đã chọn đủ';
+    $('sub').disabled = l>0;
+  }
+  function nextAfter(it){
+    var pd = passDates(me), all = Object.keys(ITEMS), p = all.indexOf(it.k);
+    var k = all.slice(p+1).concat(all.slice(0,p)).find(function(x){ return !pd[x]; });
+    return k ? ITEMS[k] : null;
+  }
+  async function submitQuiz(){
+    if(quiz.busy || quiz.done || quiz.qs.some(function(x){ return x.pick===null; })) return;
+    quiz.busy = true;
+    var it = quiz.it, wrong = quiz.qs.filter(function(x){ return x.pick!==it.q[x.i].a; }).map(function(x){ return x.i; });
+    var row = { email:me, name:myName, item_key:it.k, right_n:quiz.qs.length-wrong.length, total:quiz.qs.length, wrong:wrong, created_at:new Date().toISOString() };
+    logs.push(Object.assign({ passed:!wrong.length }, row));
+    quiz.done = true; draw(); window.scrollTo(0,0);
+    var err = null;
+    try{ err = (await SB.from('sp_quiz_log').insert(row)).error; }catch(e){ err = e; }
+    if(err){ setQ(getQ().concat([row])); warn('Chưa gửi được kết quả. Máy đang giữ lại và sẽ gửi khi anh/chị mở lại trang này.'); }
+  }
+  async function saveNote(i, btn){
+    var box = $('nb'+i), st = box.querySelector('[role=status]'), v = box.querySelector('textarea').value.trim(), k = quiz.it.k, r;
+    btn.disabled = true;
+    try{
+      r = v ? await SB.from('sp_notes').upsert({ item_key:k, q_idx:i, email:me, author:myName, content:v, updated_at:new Date().toISOString() }, { onConflict:'item_key,q_idx,email' })
+            : await SB.from('sp_notes').delete().eq('item_key',k).eq('q_idx',i).eq('email',me);
+    }catch(e){ r = { error:e }; }
+    btn.disabled = false;
+    if(r.error){ st.textContent = 'Chưa lưu được, anh/chị bấm lại nhé.'; return; }
+    notes = notes.filter(function(n){ return !(n.email===me && n.item_key===k && n.q_idx===i); });
+    if(v) notes.push({ item_key:k, q_idx:i, email:me, author:myName, content:v, updated_at:new Date().toISOString() });
+    st.textContent = v ? 'Đã lưu góp ý.' : 'Đã xóa góp ý.';
+  }
+
+  /* ===== Chặng 2 và 3 (phần nhân sự xem) ===== */
+  function ul(a){ return '<ul>'+a.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
+  function fb(c){ return c && (c.note || !c.passed) ? '<div class="exp"><b>'+esc(c.by_name||'Trưởng phòng')+' '+dm(c.updated_at)+':</b> '+esc(c.note||'Xem lại các tiêu chí chưa đạt.')+'</div>' : ''; }
+  function criteria(list, c){
+    return c ? '<ul>'+list.map(function(x,i){ var ok=(c.marks||[]).indexOf(i)>=0; return '<li style="color:var('+(ok?'--ok':'--err')+')">'+(ok?'Đạt: ':'Chưa: ')+esc(x)+'</li>'; }).join('')+'</ul>' : ul(list);
+  }
+  function drawS2(){
+    var pd = passDates(me);
+    $('view').innerHTML = '<p class="p">Tập trên cửa hàng demo tới khi trôi tay, rồi nhờ trưởng phòng ngồi xem và xác nhận.</p>'+GROUPS.map(function(g){
+      var c = conf(me,2,g.c), n = g.items.filter(function(it){ return pd[it.k]; }).length;
+      return '<details class="grp" data-g="t'+g.c+'"'+(openGrp['t'+g.c]?' open':'')+'><summary><span>'+esc(g.task.t)+' <span class="mut" style="font-weight:400">· '+esc(g.g)+'</span></span>'+badge(c)+'</summary><div class="in">'+
+        (n<g.items.length ? '<div class="mut">Nên xong chặng 1 của nhóm này trước (đang '+n+'/'+g.items.length+' ô).</div>' : '')+
+        '<div class="lb">Việc cần làm</div><p class="p">'+esc(g.task.do)+'</p><div class="lb">Đạt khi</div>'+criteria(g.task.ok,c)+fb(c)+'</div></details>';
+    }).join('');
+  }
+  function demoBody(d){
+    return '<div class="lb">Khách</div><p class="p">'+esc(d.who)+'</p><div class="lb">Khách sẽ hỏi khó</div>'+ul(d.hard)+'<div class="lb">Cần cho khách thấy</div>'+ul(d.must);
+  }
+  function drawS3(){
+    $('view').innerHTML = '<p class="p">Trưởng phòng đóng vai khách. Anh/chị demo trọn một mô hình như đang ngồi tại quán.</p>'+DEMOS.map(function(d){
+      var c = conf(me,3,d.c);
+      return '<details class="grp" data-g="d'+d.c+'"'+(openGrp['d'+d.c]?' open':'')+'><summary><span>'+esc(d.t)+'</span>'+badge(c)+'</summary><div class="in">'+demoBody(d)+'<div class="lb">Chấm theo</div>'+criteria(SCORE,c)+fb(c)+'</div></details>';
+    }).join('');
+  }
+
+  /* ===== Theo dõi và xác nhận ===== */
+  function team(){
+    return people.filter(function(p){
+      if(p.email===me || p.level==='c4') return false;
+      return level==='c4' ? (!dept || p.dept===dept) : (!!myDept && p.dept===myDept);
+    });
+  }
+  function drawMgr(){
+    if(person) return drawPerson();
+    var t = team(), set = {};
+    t.forEach(function(p){ set[p.email]=1; });
+    var h = '';
+    if(level==='c4'){
+      var ds = Array.from(new Set(people.filter(function(p){ return p.level!=='c4' && p.dept; }).map(function(p){ return p.dept; }))).sort();
+      h += '<div class="row" style="margin-bottom:10px"><label for="dp" class="mut">Phòng</label><select id="dp"><option value="">Tất cả</option>'+ds.map(function(d){ return '<option value="'+esc(d)+'"'+(d===dept?' selected':'')+'>'+esc(sDept(d))+'</option>'; }).join('')+'</select></div>';
+    }
+    var rows = t.map(function(p){
+      var last = ''; logs.forEach(function(l){ if(l.email===p.email && l.created_at>last) last=l.created_at; });
+      return { p:p, a:Object.keys(passDates(p.email)).length, b:nConf(p.email,2), c:nConf(p.email,3), last:last };
+    }).sort(function(x,y){ return String(x.p.dept||'').localeCompare(String(y.p.dept||'')) || (y.a+y.b+y.c)-(x.a+x.b+x.c) || x.p.full_name.localeCompare(y.p.full_name,'vi'); });
+    h += rows.length ? '<div class="tw"><table><thead><tr><th scope="col">Nhân sự</th>'+(level==='c4'?'<th scope="col">Phòng</th>':'')+'<th scope="col">Hiểu</th><th scope="col">Làm được</th><th scope="col">Tư vấn được</th><th scope="col">Làm bài gần nhất</th></tr></thead><tbody>'+rows.map(function(r){
+      return '<tr><td><button type="button" class="lnk" data-person="'+esc(r.p.email)+'">'+esc(r.p.full_name)+'</button></td>'+(level==='c4'?'<td>'+esc(sDept(r.p.dept)||'Chưa chia')+'</td>':'')+'<td>'+r.a+'/'+TOTAL+'</td><td>'+r.b+'/'+GROUPS.length+'</td><td>'+r.c+'/'+DEMOS.length+'</td><td>'+(r.last?dm(r.last):'Chưa làm')+'</td></tr>';
+    }).join('')+'</tbody></table></div><p class="mut">Bấm tên để xác nhận bài thao tác và bài demo.</p>' : '<div class="msg">Chưa có nhân sự nào trong danh sách.</div>';
+
+    var miss = {};
+    logs.forEach(function(l){ if(set[l.email]) (l.wrong||[]).forEach(function(i){ var it=ITEMS[l.item_key]; if(!it||!it.q[i]) return; var k=l.item_key+'|'+i; (miss[k]=miss[k]||{it:it,i:i,n:0,who:{}}).n++; miss[k].who[l.email]=1; }); });
+    var top = Object.keys(miss).map(function(k){ return miss[k]; }).sort(function(a,b){ return Object.keys(b.who).length-Object.keys(a.who).length || b.n-a.n; }).slice(0,10);
+    h += '<h2>Câu sai nhiều nhất</h2>'+(top.length ? '<div class="next">'+top.map(function(m){ var q=m.it.q[m.i]; return '<div class="item"><b>'+esc(q.q)+'</b><div class="mut">'+esc(m.it.n)+' · '+Object.keys(m.who).length+' người sai, '+m.n+' lượt</div><div>Đáp án: '+esc(q.o[q.a])+'</div></div>'; }).join('')+'</div>' : '<p class="mut">Chưa có ai làm sai câu nào.</p>');
+
+    var ns = notes.filter(function(n){ return ITEMS[n.item_key] && ITEMS[n.item_key].q[n.q_idx] && (level==='c4' && !dept || set[n.email] || n.email===me); }).sort(function(a,b){ return a.updated_at<b.updated_at?1:-1; });
+    h += '<h2>Góp ý câu hỏi ('+ns.length+')</h2>'+(ns.length ? '<div class="next">'+ns.map(function(n){ var it=ITEMS[n.item_key], q=it.q[n.q_idx]; return '<div class="item"><b>'+esc(q.q)+'</b><div class="mut">'+esc(it.n)+' · '+esc(n.author||n.email)+' '+dm(n.updated_at)+'</div><div style="white-space:pre-wrap">'+esc(n.content)+'</div></div>'; }).join('')+'</div>' : '<p class="mut">Chưa có góp ý.</p>');
+    $('view').innerHTML = h;
+  }
+
+  function form(stage, code, list){
+    var c = conf(person,stage,code), m = c ? (c.marks||[]) : [];
+    return '<div data-form="'+stage+'|'+code+'"><div class="lb">Tích các ý đã đạt</div>'+list.map(function(x,i){ return '<label class="chk"><input type="checkbox" value="'+i+'"'+(m.indexOf(i)>=0?' checked':'')+'><span>'+esc(x)+'</span></label>'; }).join('')+
+      '<textarea maxlength="1000" aria-label="Nhận xét" placeholder="Nhận xét cho nhân sự (không bắt buộc)">'+esc(c?c.note:'')+'</textarea>'+
+      '<div class="row" style="margin-top:8px"><button type="button" class="btn pri" data-save="1">Lưu kết quả</button>'+(c?'<span class="mut">'+esc(c.by_name||c.by_email)+' chấm '+dm(c.updated_at)+'</span>':'<span class="mut">Tích đủ các ý là đạt.</span>')+'</div></div>';
+  }
+  function drawPerson(){
+    var p = people.find(function(x){ return x.email===person; }), pd = passDates(person);
+    var h = '<div class="row sp" style="margin-bottom:10px"><div><b style="font-size:17px">'+esc(p.full_name)+'</b> <span class="mut">'+esc(sDept(p.dept))+'</span></div><button type="button" class="btn" data-act="list">Về danh sách</button></div>';
+    h += '<h2>Làm được '+nConf(person,2)+'/'+GROUPS.length+'</h2>'+GROUPS.map(function(g){
+      var n = g.items.filter(function(it){ return pd[it.k]; }).length, id='p2'+g.c;
+      return '<details class="grp" data-g="'+id+'"'+(openGrp[id]?' open':'')+'><summary><span>'+esc(g.task.t)+' <span class="mut" style="font-weight:400">· '+esc(g.g)+', hiểu '+n+'/'+g.items.length+' ô</span></span>'+badge(conf(person,2,g.c))+'</summary><div class="in"><p class="p">'+esc(g.task.do)+'</p>'+form(2,g.c,g.task.ok)+'</div></details>';
+    }).join('');
+    h += '<h2>Tư vấn được '+nConf(person,3)+'/'+DEMOS.length+'</h2>'+DEMOS.map(function(d){
+      var id='p3'+d.c;
+      return '<details class="grp" data-g="'+id+'"'+(openGrp[id]?' open':'')+'><summary><span>'+esc(d.t)+'</span>'+badge(conf(person,3,d.c))+'</summary><div class="in">'+demoBody(d)+form(3,d.c,SCORE)+'</div></details>';
+    }).join('');
+    $('view').innerHTML = h;
+  }
+  async function saveConf(btn){
+    var f = btn.closest('[data-form]'), a = f.dataset.form.split('|'), boxes = Array.from(f.querySelectorAll('input[type=checkbox]'));
+    var marks = boxes.filter(function(b){ return b.checked; }).map(function(b){ return +b.value; });
+    var row = { email:person, stage:+a[0], code:a[1], passed:marks.length===boxes.length, marks:marks, note:f.querySelector('textarea').value.trim()||null, by_email:me, by_name:myName, updated_at:new Date().toISOString() };
+    btn.disabled = true; var r;
+    try{ r = await SB.from('sp_confirm').upsert(row, { onConflict:'email,stage,code' }); }catch(e){ r = { error:e }; }
+    btn.disabled = false;
+    if(r.error){ f.querySelector('.row .mut').textContent = 'Chưa lưu được, anh/chị bấm lại nhé.'; return; }
+    confs = confs.filter(function(c){ return !(c.email===row.email && c.stage===row.stage && c.code===row.code); }).concat([row]);
+    /* chỉ vẽ lại đúng ô vừa lưu, để nhận xét đang gõ dở ở ô khác không mất */
+    f.closest('details').querySelector('summary .badge').outerHTML = badge(row);
+    f.querySelector('.row .mut').textContent = row.passed ? 'Đã lưu: đạt.' : 'Đã lưu: cần làm lại ('+marks.length+'/'+boxes.length+' ý).';
+    var hs = $('view').querySelectorAll('h2');
+    hs[0].textContent = 'Làm được '+nConf(person,2)+'/'+GROUPS.length; hs[1].textContent = 'Tư vấn được '+nConf(person,3)+'/'+DEMOS.length;
+  }
+
+  /* ===== Sự kiện ===== */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return; var d = b.dataset;
+    if(d.tab){ tab=+d.tab; person=''; draw(); }
+    else if(d.quiz) startQuiz(d.quiz);
+    else if(d.note!==undefined){ var n=$('nb'+d.note); n.hidden=!n.hidden; if(!n.hidden) n.querySelector('textarea').focus(); }
+    else if(d.savenote!==undefined) saveNote(+d.savenote, b);
+    else if(d.person){ person=d.person; draw(); window.scrollTo(0,0); }
+    else if(d.save) saveConf(b);
+    else if(d.act==='submit') submitQuiz();
+    else if(d.act==='list'){ person=''; draw(); }
+    else if(d.act==='back'){
+      if(!quiz.done && quiz.qs.some(function(x){ return x.pick!==null; }) && !confirm('Bỏ bài đang làm?')) return;
+      openGrp[quiz.it.g.c]=true; quiz=null; draw();
+    }
+  });
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(t.dataset.no!==undefined && quiz && !quiz.done){ quiz.qs[+t.dataset.no].pick=+t.value; leftTxt(); }
+    else if(t.id==='dp'){ dept=t.value; draw(); }
+  });
+  $('view').addEventListener('toggle', function(e){ if(e.target.dataset && e.target.dataset.g) openGrp[e.target.dataset.g]=e.target.open; }, true);
+
+  async function start(){
+    me = String(CLF_USER.email||'').toLowerCase();
+    level = (window.CLF_PROFILE||{}).level||'';
+    try{
+      var left = await flushQ();
+      var r = await Promise.all([ fetchAll('sp_quiz_log',['id']), fetchAll('sp_confirm',['email','stage','code']), fetchAll('sp_notes',['item_key','q_idx','email']), SB.rpc('active_members') ]);
+      if(r[3].error) throw r[3].error;
+      logs = r[0].concat(left.map(function(x){ return Object.assign({ passed:!x.wrong.length }, x); }));
+      confs = r[1]; notes = r[2];
+      people = (r[3].data||[]).map(function(p){ return { email:String(p.email).toLowerCase(), full_name:p.full_name||p.email, level:p.level, dept:p.dept||'' }; });
+      var m = people.find(function(p){ return p.email===me; });
+      if(m){ myName=m.full_name; myDept=m.dept; level=m.level||level; }
+      myName = myName || me;
+      mgr = level==='c3' || level==='c4';
+      if(left.length) warn('Còn '+left.length+' kết quả chưa gửi được. Anh/chị kiểm tra mạng rồi tải lại trang.');
+      draw();
+    }catch(e){
+      console.error(e);
+      $('view').innerHTML = '<div class="msg">Chưa tải được dữ liệu. Anh/chị kiểm tra mạng rồi tải lại trang.</div>';
+    }
+  }
+  if(window.CLF_READY) start(); else document.addEventListener('clf-ready', start, { once:true });
+})();
+</script>
+</body>
+</html>
