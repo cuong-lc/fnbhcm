@@ -111,6 +111,7 @@
 (function(){
   'use strict';
   var DRAW = 6;                       // số câu bốc mỗi lần
+  var MAX_DAY = 3;                    // số lần nộp mỗi ô mỗi ngày khi chưa đạt (DB chặn ở sp_quiz_limit)
   var GROUPS = SP.groups, DEMOS = SP.demos, SCORE = SP.score;
   var ITEMS = {}, TOTAL = 0;
   GROUPS.forEach(function(g){ g.items.forEach(function(it){ it.g = g; ITEMS[it.k] = it; TOTAL++; }); });
@@ -148,13 +149,19 @@
     for(var i=0;i<a.length;i++){
       var err = null;
       try{ err = (await SB.from('sp_quiz_log').insert(a[i])).error; }catch(e){ err = e; }
-      if(err) left.push(a[i]);
+      if(err && !hetLuot(err)) left.push(a[i]);
     }
     if(a.length) setQ(left);
     return left;
   }
 
   /* ===== Tính tiến độ ===== */
+  function hetLuot(err){ return String(err.message||'').indexOf('HET_LUOT')>=0; }
+  function vnDay(t){ return new Date(new Date(t).getTime()+7*36e5).toISOString().slice(0,10); }
+  function leftToday(k){                  // số lượt còn lại hôm nay của ô chưa đạt
+    var d = vnDay(Date.now());
+    return Math.max(0, MAX_DAY - logs.filter(function(l){ return l.email===me && l.item_key===k && vnDay(l.created_at)===d; }).length);
+  }
   function passDates(email){              // ô -> ngày đạt đầu tiên
     var m = {};
     logs.forEach(function(l){ if(l.email===email && l.passed && ITEMS[l.item_key] && (!m[l.item_key] || l.created_at<m[l.item_key])) m[l.item_key]=l.created_at; });
@@ -173,7 +180,7 @@
   /* ===== Thanh chặng ===== */
   function drawStages(){
     var a = [
-      [1,'1. Hiểu','Đúng hết câu hỏi của ô là +1 điểm đổi quà', Object.keys(passDates(me)).length, TOTAL],
+      [1,'1. Hiểu','Đúng hết câu là +1 điểm đổi quà, mỗi ô '+MAX_DAY+' lượt một ngày', Object.keys(passDates(me)).length, TOTAL],
       [2,'2. Làm được','Làm trên máy demo, trưởng phòng xác nhận', nConf(me,2), GROUPS.length],
       [3,'3. Tư vấn được','Demo cho trưởng phòng đóng vai khách', nConf(me,3), DEMOS.length]
     ];
@@ -193,18 +200,19 @@
 
   /* ===== Chặng 1 ===== */
   function drawS1(){
-    var pd = passDates(me), tried = {}, nextIt = null;
+    var pd = passDates(me), tried = {}, nextIt = null, todo = 0;
     logs.forEach(function(l){ if(l.email===me) tried[l.item_key]=1; });
-    GROUPS.forEach(function(g){ g.items.forEach(function(it){ if(!nextIt && !pd[it.k]) nextIt = it; }); });
+    GROUPS.forEach(function(g){ g.items.forEach(function(it){ if(!pd[it.k]){ todo++; if(!nextIt && leftToday(it.k)) nextIt = it; } }); });
     var h = nextIt
       ? '<div class="next row sp"><div><div class="mut">Học tiếp</div><b>'+esc(nextIt.n)+'</b> <span class="mut">'+esc(nextIt.g.g)+'</span></div><button type="button" class="btn pri" data-quiz="'+esc(nextIt.k)+'">Làm bài</button></div>'
+      : todo ? '<div class="next"><b>Hôm nay đã hết lượt ở các ô còn lại.</b> <span class="mut">Mai làm tiếp nhé.</span></div>'
       : '<div class="next"><b>Anh/chị đã đạt đủ '+TOTAL+' ô.</b> <span class="mut">Bấm vào ô bất kỳ để ôn lại.</span></div>';
     GROUPS.forEach(function(g){
       var n = g.items.filter(function(it){ return pd[it.k]; }).length;
       var open = openGrp[g.c]!==undefined ? openGrp[g.c] : (nextIt && nextIt.g===g);
       h += '<details class="grp" data-g="'+g.c+'"'+(open?' open':'')+'><summary><span>'+esc(g.g)+'</span><span class="cnt">'+n+'/'+g.items.length+'</span></summary><div class="in"><div class="grid">'+
         g.items.map(function(it){
-          var b = pd[it.k] ? '<span class="badge b-pass">Đạt '+dm(pd[it.k])+'</span>' : tried[it.k] ? '<span class="badge b-fail">Chưa đạt</span>' : '<span class="badge b-todo">Chưa làm</span>';
+          var b = pd[it.k] ? '<span class="badge b-pass">Đạt '+dm(pd[it.k])+'</span>' : tried[it.k] ? '<span class="badge b-fail">Chưa đạt, '+(leftToday(it.k) ? 'còn '+leftToday(it.k)+' lượt' : 'hết lượt hôm nay')+'</span>' : '<span class="badge b-todo">Chưa làm</span>';
           return '<button type="button" class="card'+(pd[it.k]?' passed':'')+'" data-quiz="'+esc(it.k)+'"><b>'+esc(it.n)+'</b>'+b+'</button>';
         }).join('')+'</div></div></details>';
     });
@@ -213,6 +221,8 @@
 
   function startQuiz(k){
     var it = ITEMS[k]; if(!it) return;
+    if(!passDates(me)[k] && !leftToday(k)){ quiz=null; openGrp[it.g.c]=true; warn('Ô "'+it.n+'" đã hết '+MAX_DAY+' lượt hôm nay. Mai làm lại nhé.'); draw(); window.scrollTo(0,0); return; }
+    warn('');
     var idx = shuffle(it.q.map(function(_,i){ return i; })).slice(0, DRAW);
     quiz = { it:it, done:false, busy:false, qs: idx.map(function(i){ return { i:i, o:shuffle([0,1,2,3]), pick:null }; }) };
     draw(); window.scrollTo(0,0);
@@ -220,9 +230,9 @@
   function myNote(k,i){ return notes.find(function(n){ return n.email===me && n.item_key===k && n.q_idx===i; }); }
 
   function drawQuiz(){
-    var it = quiz.it, right = quiz.qs.filter(function(x){ return x.pick===it.q[x.i].a; }).length, n = quiz.qs.length;
+    var it = quiz.it, right = quiz.qs.filter(function(x){ return x.pick===it.q[x.i].a; }).length, n = quiz.qs.length, lf = leftToday(it.k);
     var h = '<div class="row sp" style="margin:14px 0"><div><div class="mut">'+esc(it.g.g)+'</div><b style="font-size:17px">'+esc(it.n)+'</b></div><button type="button" class="btn" data-act="back">Về danh sách</button></div>';
-    if(quiz.done) h += right===n
+    if(quiz.done && !quiz.no) h += right===n
       ? '<div class="msg" style="background:var(--ok-bg);color:var(--ok)" role="status"><b>Đạt, đúng '+n+'/'+n+' câu.'+(quiz.first?' +1 điểm đổi quà.':'')+'</b></div>'
       : '<div class="msg" role="status"><b>Đúng '+right+'/'+n+' câu.</b> Các câu sai được đánh dấu bên dưới. Anh/chị xem lại trên phần mềm rồi làm lại.</div>';
     quiz.qs.forEach(function(x, no){
@@ -236,7 +246,7 @@
         '</div>';
     });
     h += '<div class="qfoot row sp">'+(quiz.done
-      ? '<span class="mut">'+(right===n?'Làm lại để ôn cũng được.':'Lần sau câu hỏi và đáp án đổi thứ tự.')+'</span><span class="row"><button type="button" class="btn'+(right===n?'':' pri')+'" data-quiz="'+esc(it.k)+'">Làm lại</button>'+(right===n&&nextAfter(it)?'<button type="button" class="btn pri" data-quiz="'+esc(nextAfter(it).k)+'">Ô tiếp theo</button>':'')+'</span>'
+      ? '<span class="mut">'+(passDates(me)[it.k]?'Làm lại để ôn cũng được.':lf?'Ô này còn '+lf+' lượt hôm nay.':'Hết lượt hôm nay, mai làm lại nhé.')+'</span><span class="row">'+(passDates(me)[it.k]||lf?'<button type="button" class="btn'+(right===n?'':' pri')+'" data-quiz="'+esc(it.k)+'">Làm lại</button>':'')+(right===n&&nextAfter(it)?'<button type="button" class="btn pri" data-quiz="'+esc(nextAfter(it).k)+'">Ô tiếp theo</button>':'')+'</span>'
       : '<span class="mut" id="left"></span><button type="button" class="btn pri" data-act="submit" id="sub">Nộp bài</button>')+'</div>';
     $('view').innerHTML = h;
     if(!quiz.done) leftTxt();
@@ -248,7 +258,7 @@
   }
   function nextAfter(it){
     var pd = passDates(me), all = Object.keys(ITEMS), p = all.indexOf(it.k);
-    var k = all.slice(p+1).concat(all.slice(0,p)).find(function(x){ return !pd[x]; });
+    var k = all.slice(p+1).concat(all.slice(0,p)).find(function(x){ return !pd[x] && leftToday(x); });
     return k ? ITEMS[k] : null;
   }
   async function submitQuiz(){
@@ -261,7 +271,8 @@
     quiz.done = true; draw(); window.scrollTo(0,0);
     var err = null;
     try{ err = (await SB.from('sp_quiz_log').insert(row)).error; }catch(e){ err = e; }
-    if(err){ setQ(getQ().concat([row])); warn('Chưa gửi được kết quả. Máy đang giữ lại và sẽ gửi khi anh/chị mở lại trang này.'); }
+    if(err && hetLuot(err)){ quiz.no=true; logs.pop(); logs.push(Object.assign({}, row, { passed:false })); draw(); warn('Ô này đã hết '+MAX_DAY+' lượt hôm nay nên lần vừa rồi không được tính. Mai làm lại nhé.'); }
+    else if(err){ setQ(getQ().concat([row])); warn('Chưa gửi được kết quả. Máy đang giữ lại và sẽ gửi khi anh/chị mở lại trang này.'); }
   }
   async function saveNote(i, btn){
     var box = $('nb'+i), st = box.querySelector('[role=status]'), v = box.querySelector('textarea').value.trim(), k = quiz.it.k, r;
