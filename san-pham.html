@@ -61,6 +61,7 @@
   .lb{font-size:13px;font-weight:800;margin-top:10px}
   .qcard{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
   .qcard.wrong{border-color:var(--err);background:#FFF9F9}
+  .ans{margin:6px 0 0;padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:14px}.ans.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:600}.ans.no{border-color:var(--err);color:var(--err)}.ans-e{margin-top:8px;font-size:13.5px}
   .qcard.right{border-color:#8CE0AF;background:#F7FFF9}
   .qt{font-weight:700;font-size:15px;margin-bottom:10px}
   .qk{font-size:12.5px;color:var(--gold-d);font-weight:700;margin-bottom:3px}
@@ -111,6 +112,7 @@
 (function(){
   'use strict';
   var DRAW = 6;                       // số câu bốc mỗi lần
+  var tester = false;                 // có trong bảng sp_testers: làm lại không chờ, thấy đáp án, được góp ý
   var WAIT_H = 8;                     // ô chưa đạt: nộp xong chờ mấy tiếng mới làm lại (DB chặn ở sp_quiz_limit)
   var GROUPS = SP.groups, DEMOS = SP.demos, SCORE = SP.score;
   var ITEMS = {}, TOTAL = 0;
@@ -158,6 +160,7 @@
   /* ===== Tính tiến độ ===== */
   function hetLuot(err){ return String(err.message||'').indexOf('HET_LUOT')>=0; }
   function waitTo(k){                     // '' = làm được ngay, còn lại = giờ được làm lại
+    if(tester) return '';
     var t = 0;
     logs.forEach(function(l){ if(l.email===me && l.item_key===k) t = Math.max(t, new Date(l.created_at).getTime()); });
     t += WAIT_H*36e5;
@@ -241,15 +244,17 @@
     quiz.qs.forEach(function(x, no){
       var q = it.q[x.i], ok = x.pick===q.a, nt = myNote(it.k,x.i);
       h += '<div class="qcard'+(quiz.done?(ok?' right':' wrong'):'')+'" role="'+(quiz.done?'group':'radiogroup')+'" aria-labelledby="qt'+no+'"><div class="qk">Câu '+(no+1)+' · '+esc(q.t)+'</div><div class="qt" id="qt'+no+'">'+esc(q.q)+'</div>'+
-        /* nộp xong chỉ báo đúng/sai, không hiện lại đáp án và giải thích */
-        (quiz.done ? '<span class="badge '+(ok?'b-pass">Đúng':'b-fail">Sai')+'</span>' : x.o.map(function(oi){
+        /* nộp xong chỉ báo đúng/sai; người test thấy thêm đáp án và giải thích */
+        (quiz.done ? '<span class="badge '+(ok?'b-pass">Đúng':'b-fail">Sai')+'</span>'+(tester ? x.o.map(function(oi){
+          return '<div class="ans'+(oi===q.a?' ok':oi===x.pick?' no':'')+'">'+(oi===q.a?'✓ ':oi===x.pick?'✗ ':'')+esc(q.o[oi])+'</div>';
+        }).join('')+(q.e?'<div class="mut ans-e">'+esc(q.e)+'</div>':'') : '') : x.o.map(function(oi){
           return '<label class="opt"><input type="radio" name="q'+no+'" data-no="'+no+'" value="'+oi+'"'+(x.pick===oi?' checked':'')+'><span>'+esc(q.o[oi])+'</span></label>';
         }).join(''))+
-        (quiz.done ? '<br><button type="button" class="lnk" data-note="'+x.i+'">'+(nt?'Sửa góp ý':'Câu này chưa đúng? Góp ý')+'</button><div id="nb'+x.i+'" hidden><textarea maxlength="2000" aria-label="Góp ý cho câu này" placeholder="Chỗ nào chưa đúng, đúng phải là gì">'+esc(nt?nt.content:'')+'</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn" data-savenote="'+x.i+'">Lưu góp ý</button><span class="mut" role="status"></span></div></div>' : '')+
+        (quiz.done && tester ? '<br><button type="button" class="lnk" data-note="'+x.i+'">'+(nt?'Sửa góp ý':'Câu này chưa đúng? Góp ý')+'</button><div id="nb'+x.i+'" hidden><textarea maxlength="2000" aria-label="Góp ý cho câu này" placeholder="Chỗ nào chưa đúng, đúng phải là gì">'+esc(nt?nt.content:'')+'</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn" data-savenote="'+x.i+'">Lưu góp ý</button><span class="mut" role="status"></span></div></div>' : '')+
         '</div>';
     });
     h += '<div class="qfoot row sp">'+(quiz.done
-      ? '<span class="mut">'+(passDates(me)[it.k]?'Làm lại để ôn cũng được.':'Làm lại được lúc '+wt+'.')+'</span><span class="row">'+(passDates(me)[it.k]||!wt?'<button type="button" class="btn'+(right===n?'':' pri')+'" data-quiz="'+esc(it.k)+'">Làm lại</button>':'')+(right===n&&nextAfter(it)?'<button type="button" class="btn pri" data-quiz="'+esc(nextAfter(it).k)+'">Ô tiếp theo</button>':'')+'</span>'
+      ? '<span class="mut">'+(passDates(me)[it.k]?'Làm lại để ôn cũng được.':wt?'Làm lại được lúc '+wt+'.':'Làm lại ngay được.')+'</span><span class="row">'+(passDates(me)[it.k]||!wt?'<button type="button" class="btn'+(right===n?'':' pri')+'" data-quiz="'+esc(it.k)+'">Làm lại</button>':'')+(right===n&&nextAfter(it)?'<button type="button" class="btn pri" data-quiz="'+esc(nextAfter(it).k)+'">Ô tiếp theo</button>':'')+'</span>'
       : '<span class="mut" id="left"></span><button type="button" class="btn pri" data-act="submit" id="sub">Nộp bài</button>')+'</div>';
     $('view').innerHTML = h;
     if(!quiz.done) leftTxt();
@@ -413,7 +418,8 @@
     level = (window.CLF_PROFILE||{}).level||'';
     try{
       var left = await flushQ();
-      var r = await Promise.all([ fetchAll('sp_quiz_log',['id']), fetchAll('sp_confirm',['email','stage','code']), fetchAll('sp_notes',['item_key','q_idx','email']), SB.rpc('active_members') ]);
+      var r = await Promise.all([ fetchAll('sp_quiz_log',['id']), fetchAll('sp_confirm',['email','stage','code']), fetchAll('sp_notes',['item_key','q_idx','email']), SB.rpc('active_members'), SB.from('sp_testers').select('email').eq('email',me) ]);
+      tester = !!(r[4].data||[]).length;
       if(r[3].error) throw r[3].error;
       logs = r[0].concat(left.map(function(x){ return Object.assign({ passed:!x.wrong.length }, x); }));
       confs = r[1]; notes = r[2];
