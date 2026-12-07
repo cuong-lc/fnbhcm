@@ -181,7 +181,6 @@
       var gap=G.target*nextM.p/100-S.cRev;
       hint='🎯 Sắp tới mốc <b>'+nextM.t+'</b>: trung tâm còn thiếu <b>'+tr(gap)+'</b>. Chạm mốc này thì tiền xuống phòng dự kiến <b>'+tr(downAt(nextM.p,true))+'</b>.';
     } else hint='🏆 Trung tâm đã vượt 100%! Tiền xuống phòng tối đa <b>'+tr(downAt(100,true))+'</b>.';
-    hint+='<br>📈 Theo nhịp '+S.dayN+' ngày qua, cuối tháng dự kiến đạt <b>'+pc(S.projPct)+'</b> ('+tr(S.proj)+'), tiền xuống phòng dự kiến <b>'+tr(downAt(S.projPct,false))+'</b>.';
     var cd='';
     if(ns){ cd='<div><div class="gm-mut" style="margin-bottom:4px">⏳ '+esc(ns.c.nm)+' ('+ns.c.pct+'% '+esc(ns.c.due)+') còn</div><div class="gm-cd" id="gm-cd" data-end="'+ns.c.end+'"></div></div>'; }
     $('gm-center').innerHTML='<div class="gm-row"><div><div class="gm-mut">Doanh thu đăng ký toàn trung tâm'+(S.latest?' · số ngày '+S.latest.slice(8,10)+'/'+S.latest.slice(5,7):'')+'</div><div class="gm-big">'+tr(S.cRev)+' <span style="font-size:18px;color:#c9b98f">/ '+tr(G.target)+' · '+pc(S.cPct)+'</span></div></div>'+cd+'</div>'+
