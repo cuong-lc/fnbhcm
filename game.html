@@ -84,7 +84,7 @@
   <div class="wrap">
     <div class="eyebrow">Game thưởng · Trung tâm FNB 1 HCM</div>
     <h1>🏁 Đường đua Tháng 12</h1>
-    <p>Ba trạm: 20% trước 10/12 · 55% trước 20/12 · 100% cuối tháng. Phòng đua theo % mục tiêu của chính phòng mình, nên phòng nhỏ hay phòng lớn đều có cửa.</p>
+    <p>Ba trạm: 20% đến hết 10/12 · 55% đến hết 20/12 · 100% đến hết 31/12. Phòng đua theo % mục tiêu của chính phòng mình, nên phòng nhỏ hay phòng lớn đều có cửa.</p>
   </div>
 </header>
 
@@ -120,11 +120,11 @@
     period:'2026-12', first:'2026-12-01', last:'2026-12-31', days:31,
     target:2725e6,
     depts:[{k:'FNB 1',t:650e6,n:8},{k:'FNB 2',t:550e6,n:7},{k:'FNB 3',t:600e6,n:9},{k:'FNB 4',t:300e6,n:3},{k:'FNB 5',t:550e6,n:7}],
-    // cut = ngày chụp số chốt chặng (báo cáo sáng 10/12 = số đến hết 09/12)
+    // cut = ngày chụp số chốt chặng (báo cáo sáng 11/12 = số đến hết 10/12)
     chang:[
-      {nm:'Trạm 1',pct:20,due:'trước 10/12',cut:'2026-12-10',end:'2026-12-10T00:00:00+07:00',hu:2e6,phong:4e5,diem:50},
-      {nm:'Trạm 2',pct:55,due:'trước 20/12',cut:'2026-12-20',end:'2026-12-20T00:00:00+07:00',hu:2e6,phong:4e5,diem:50},
-      {nm:'Về đích',pct:100,due:'cuối tháng',cut:'2026-12-31',end:'2027-01-01T00:00:00+07:00',hu:5e6,phong:2.5e6,diem:0}
+      {nm:'Trạm 1',pct:20,due:'đến hết 10/12',cut:'2026-12-11',end:'2026-12-11T00:00:00+07:00',hu:2e6,phong:4e5,diem:50},
+      {nm:'Trạm 2',pct:55,due:'đến hết 20/12',cut:'2026-12-21',end:'2026-12-21T00:00:00+07:00',hu:2e6,phong:4e5,diem:50},
+      {nm:'Về đích',pct:100,due:'đến hết 31/12',cut:'2026-12-31',end:'2027-01-01T00:00:00+07:00',hu:5e6,phong:2.5e6,diem:0}
     ],
     push:[{min:70,amt:4.8e6},{min:85,amt:6.4e6},{min:100,amt:8.1e6}]
   };
@@ -254,13 +254,13 @@
 
   function renderRules(){
     $('gm-rules').innerHTML='<ol>'+
-      '<li><b>Ba trạm:</b> trung tâm đạt 20% (545tr) trước 10/12, 55% (1,499 tỷ) trước 20/12, 100% (2,725 tỷ) cuối tháng. Mỗi phòng có mốc riêng theo mục tiêu phòng.</li>'+
+      '<li><b>Ba trạm:</b> trung tâm đạt 20% (545tr) đến hết 10/12, 55% (1,499 tỷ) đến hết 20/12, 100% (2,725 tỷ) đến hết 31/12. Mỗi phòng có mốc riêng theo mục tiêu phòng.</li>'+
       '<li><b>Phần trích xuống phòng:</b> 400k ở trạm 1, 400k ở trạm 2, 2,5tr khi về đích. Chỉ phòng đạt mốc của mình mới được chia, chia theo tỷ trọng mục tiêu giữa các phòng đạt mốc: <i>tiền phòng = hũ × mục tiêu phòng ÷ tổng mục tiêu các phòng đạt</i>.</li>'+
       '<li><b>Trung tâm trượt trạm 1 hoặc 2:</b> không có hũ tiền trạm đó. Phòng nào vẫn đạt mốc của mình nhận <b>50 điểm HUB</b>, chia đều cho thành viên phòng.</li>'+
       '<li><b>Push Sales</b> là ngân sách riêng, không nằm trong 9tr KKD. Trung tâm cần đạt ít nhất 70% kế hoạch đăng ký và gửi chương trình. Mức chi theo DTT thực tế cuối tháng: 70–dưới 85% tối đa 4,8tr; 85–dưới 100% tối đa 6,4tr; từ 100% tối đa 8,1tr.</li>'+
       '<li><b>Push Sales chia xuống phòng</b> trên trang này đang <b>dự kiến</b> theo tỷ trọng mục tiêu phòng (trên 2,65 tỷ), chưa phải quy định chính thức.</li>'+
       '<li>Doanh thu trực thuộc trung tâm (phần 75tr) cộng vào tiến độ trung tâm, không tính cho phòng nào.</li>'+
-      '<li>Tiền chia tới cấp phòng, làm tròn tới 1.000đ. Số chốt trạm lấy theo báo cáo sáng ngày hạn (số đến hết ngày hôm trước).</li>'+
+      '<li>Tiền chia tới cấp phòng, làm tròn tới 1.000đ. Số chốt trạm lấy theo báo cáo sáng hôm sau ngày hạn (số đến hết ngày hạn).</li>'+
       '</ol>';
   }
 
