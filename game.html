@@ -27,6 +27,9 @@
   .gm-cd div{background:rgba(255,255,255,.08);border:1px solid rgba(231,200,119,.35);border-radius:10px;padding:6px 10px;text-align:center;min-width:54px}
   .gm-cd b{display:block;font-size:22px;color:#F3D98B}
   .gm-cd span{font-size:11px;color:#c9b98f}
+  .gm-cd .cs{border-color:rgba(255,99,71,.6);background:rgba(255,99,71,.12)}
+  .gm-cd .cs b{color:#ff8a65;font-variant-numeric:tabular-nums}
+  .gm-cd b{font-variant-numeric:tabular-nums}
   /* thanh tiến độ có mốc */
   .gm-track{position:relative;height:16px;border-radius:10px;background:#EFE7D6;margin:34px 0 30px}
   .gm-dark .gm-track{background:rgba(255,255,255,.12)}
@@ -204,7 +207,7 @@
   function p2(n){ return (n<10?'0':'')+n; }
   function tick(){
     var el=$('gm-cd'); if(el){ var c=cdParts(el.getAttribute('data-end'));
-      el.innerHTML='<div><b>'+c.d+'</b><span>ngày</span></div><div><b>'+p2(c.h)+'</b><span>giờ</span></div><div><b>'+p2(c.m)+'</b><span>phút</span></div><div><b>'+p2(c.s)+'</b><span>giây</span></div>'; }
+      el.innerHTML='<div><b>'+c.d+'</b><span>ngày</span></div><div><b>'+p2(c.h)+'</b><span>giờ</span></div><div><b>'+p2(c.m)+'</b><span>phút</span></div><div><b>'+p2(c.s)+'</b><span>giây</span></div><div class="cs"><b id="gm-cs">00</b><span>khắc</span></div>'; }
     Array.prototype.forEach.call(document.querySelectorAll('.gm-cdx[data-end]'),function(x){ var c=cdParts(x.getAttribute('data-end'));
       if(!c.ms){ x.className='gm-cdx done'; x.textContent='⏹ Hết giờ'; return; }
       x.className='gm-cdx'+(c.ms<48*36e5?' hot':''); x.textContent='⏱ '+(c.d?c.d+'n ':'')+p2(c.h)+':'+p2(c.m)+':'+p2(c.s); });
@@ -297,6 +300,7 @@
       if(res[0].error){ $('gm-center').innerHTML='<div class="gm-mut">Không tải được số liệu.</div>'; return; }
       compute(rows,cp); renderAll();
       setInterval(tick,1000);
+      (function cs(){ var b=document.getElementById('gm-cs'), el=$('gm-cd'); if(b&&el){ var ms=new Date(el.getAttribute('data-end'))-Date.now(); b.textContent=ms>0?p2(Math.floor(ms%1000/10)):'00'; } requestAnimationFrame(cs); })();
     });
   }
   if(window.CLF_READY) load(); else document.addEventListener('clf-ready', load);
