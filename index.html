@@ -254,6 +254,9 @@
       #badgeboard .bch.r2 .bnm{font-weight:700}
       #badgeboard .bch.r3{background-image:linear-gradient(90deg,rgba(198,126,62,.18),rgba(240,194,138,.26),rgba(198,126,62,.18));border:1.5px solid rgba(200,140,80,.6);animation:bttflow 3.2s linear infinite}
       #badgeboard .bch.r3 .bnm{font-weight:700}
+      #badgeboard .hbt{display:flex;gap:4px;margin:8px 0 6px;flex-wrap:wrap}
+      #badgeboard .hbb{flex:1;min-width:0;border:1px solid #E6DCC3;background:#FBF7EE;color:#6b5d3e;border-radius:8px;padding:5px 4px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+      #badgeboard .hbb.on{background:#17130D;color:#F3D98B;border-color:#17130D}
       @media(prefers-reduced-motion:reduce){#badgeboard .bch.r1,#badgeboard .bch.r2,#badgeboard .bch.r3{animation:none!important}}
     </style>
     <div id="badgeboard" class="kpis"><div class="kpi"><div class="val" style="font-size:14px;color:#5B6472">Đang tải…</div></div></div>
@@ -268,9 +271,11 @@
     var MONEY={doanhso:1,kinhngu:1};
     function fmtVal(code,unit,v){ if(v==null) return ''; v=Number(v);
       if(MONEY[code]) return fmtM(v);
+      if(code==='hocba') return v+'/'+HB_TOTAL+' bài';
       if(code==='minhtinh'){ if(v>=1e6) return (Math.round(v/1e5)/10).toString().replace('.',',')+'tr'; if(v>=1000) return (Math.round(v/100)/10).toString().replace('.',',')+'k'; return String(v); }
       return v.toLocaleString('vi-VN')+(unit||''); }
-    var PGSIZE=10, DATA={}, PAGE={};
+    var PGSIZE=10, DATA={}, PAGE={}, HB_TOTAL=77, HB_TAB='kt';
+    var HB_TABS=[['kt','📚 Kiến thức'],['kn','🛠️ Kỹ năng'],['khac','✨ Khác']];
     function cardHtml(c){
       var arr=DATA[c.code]||[]; var total=arr.length;
       var pages=Math.max(1,Math.ceil(total/PGSIZE));
@@ -282,10 +287,17 @@
       var dsc=c.descr?'<div style="font-size:12px;color:#8a7a55;line-height:1.45;margin:4px 0 2px">'+esc(c.descr)+'</div>':'';
       var cnt=total+(c.code==='kinhngu'?' deal được ghi nhận':' người đạt');
       var pager=pages>1?('<div class="bpg"><button class="bpb" data-code="'+esc(c.code)+'" data-d="-1"'+(pg===0?' disabled':'')+'>◀</button><span>Trang '+(pg+1)+'/'+pages+'</span><button class="bpb" data-code="'+esc(c.code)+'" data-d="1"'+(pg>=pages-1?' disabled':'')+'>▶</button></div>'):'';
-      return '<div class="kpi" style="min-width:240px"><div class="lab" style="font-size:15px;font-weight:700;color:#17130D;display:flex;align-items:center">'+ic+'<span>'+esc(c.name)+'</span></div>'+dsc+'<div style="font-size:12px;color:#5B6472;margin:2px 0 10px">'+cnt+'</div>'+list+(c.code==='kinhngu'?'<div class="wh-row">'+(pager||'<span></span>')+'<button class="wh-mini" onclick="window.openWhale&&openWhale()">🐋 Gửi ghi nhận'+(window.WH_PEND?'<i>'+window.WH_PEND+'</i>':'')+'</button></div>':pager)+'</div>';
+      var tabs='';
+      if(c.code==='hocba'){
+        tabs='<div class="hbt">'+HB_TABS.map(function(t){return '<button class="hbb'+(HB_TAB===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+        if(HB_TAB==='kt'){ cnt=total+' người có bài đạt · tối đa '+HB_TOTAL+' bài'; }
+        else { cnt='Đang cập nhật'; list='<div style="color:#9aa3b2;font-size:13px;padding:6px 0">Phần này sẽ mở sớm.</div>'; pager=''; }
+      }
+      return '<div class="kpi" style="min-width:240px"><div class="lab" style="font-size:15px;font-weight:700;color:#17130D;display:flex;align-items:center">'+ic+'<span>'+esc(c.name)+'</span></div>'+dsc+tabs+'<div style="font-size:12px;color:#5B6472;margin:2px 0 10px">'+cnt+'</div>'+list+(c.code==='kinhngu'?'<div class="wh-row">'+(pager||'<span></span>')+'<button class="wh-mini" onclick="window.openWhale&&openWhale()">🐋 Gửi ghi nhận'+(window.WH_PEND?'<i>'+window.WH_PEND+'</i>':'')+'</button></div>':pager)+'</div>';
     }
     function renderCards(){
       document.getElementById('badgeboard').innerHTML=CHAL.map(cardHtml).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('#badgeboard .hbb'),function(b){ b.onclick=function(){ HB_TAB=b.getAttribute('data-t'); renderCards(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#badgeboard .bpb'),function(b){
         b.onclick=function(){ var cd=b.getAttribute('data-code'); PAGE[cd]=(PAGE[cd]||0)+parseInt(b.getAttribute('data-d'),10); renderCards(); };
       });
