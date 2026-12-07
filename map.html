@@ -538,17 +538,53 @@
   $('fcancel').onclick=closeForm;
   $('formmask').addEventListener('click',function(e){ if(e.target===$('formmask')) closeForm(); });
 
+  /* Chặn trùng: cách < 50m và tên giống (khớp trigger place_no_dup trên Supabase) */
+  function placeNorm(s){
+    s=(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+    s=s.replace(/^\s*((ho kinh doanh|hkd|quan an|quan|tiem|cua hang|nha hang|com tam|bun bo|pho|ca phe|cafe|coffee|tra sua|oc|lau)\s+)+/,'');
+    return s.replace(/[^a-z0-9]/g,'');
+  }
+  function sameName(a,b){
+    a=placeNorm(a); b=placeNorm(b);
+    if(a.length<3||b.length<3) return a===b;
+    return a===b || (a.length>=4&&b.indexOf(a)>=0) || (b.length>=4&&a.indexOf(b)>=0) || (a.length>=8&&b.length>=8&&a.slice(0,8)===b.slice(0,8));
+  }
+  function findDup(name,lat,lng){
+    var best=null;
+    (DATA||[]).forEach(function(p){
+      if(editId&&p.id===editId) return;
+      if(Math.abs(p.lat-lat)>0.0005||Math.abs(p.lng-lng)>0.0005) return;
+      var dy=(p.lat-lat)*111320, dx=(p.lng-lng)*111320*Math.cos(lat*Math.PI/180);
+      if(Math.sqrt(dx*dx+dy*dy)>=50) return;
+      if(!sameName(p.name,name)) return;
+      if(!best||p.created_at<best.created_at) best=p;
+    });
+    return best;
+  }
+  function dupMsg(name,who,date,mine){
+    return mine ? '⚠️ Anh/chị đã gắn cờ quán này rồi ("'+name+'", ngày '+date+'). Không cần gắn lại nha.'
+                : '⛔ Quán này đã được '+who+' gắn cờ ngày '+date+' ("'+name+'"). Mỗi quán chỉ tính cho người gắn trước. Nếu sai, báo quản lý.';
+  }
+  function fmtD(s){ var d=new Date(s); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(); }
+
   $('fsave').onclick=function(){
     fmsg('');
     var name=$('fname').value.trim(); if(!name){fmsg('Nhập tên khách/quán.');return;}
     if(pick.lat==null){fmsg('Chưa có vị trí. Bấm Định vị, Chọn trên bản đồ, hoặc Vị trí hiện tại.');return;}
+    var dup=findDup(name,pick.lat,pick.lng);
+    if(dup){
+      var me=(window.CLF_USER&&window.CLF_USER.email||'').toLowerCase();
+      var editOwner=editId&&window.__places[editId]?(window.__places[editId].owner_email||'').toLowerCase():me;
+      fmsg(dupMsg(dup.name, dup.owner_email, fmtD(dup.created_at), (dup.owner_email||'').toLowerCase()===editOwner));
+      return;
+    }
     $('fsave').textContent='Đang lưu…'; $('fsave').disabled=true;
     var file=$('fimg').files[0];
     var doSave=function(imgUrl){
       var rec={ name:name, quymo:$('fquymo').value, linhvuc:$('flinhvuc').value, address:$('faddr').value.trim()||null, contact:$('fcontact').value.trim()||null, note:$('fnote').value.trim()||null, lat:pick.lat, lng:pick.lng, updated_at:new Date().toISOString() };
       if(imgUrl!==undefined) rec.image_url=imgUrl;
       var q = editId? SB.from('places').update(rec).eq('id',editId) : (function(){ rec.owner_id=myId(); rec.owner_email=window.CLF_USER&&window.CLF_USER.email; rec.category='signed'; return SB.from('places').insert(rec); })();
-      q.then(function(r){ $('fsave').textContent='Lưu điểm'; $('fsave').disabled=false; if(r.error){fmsg('Không lưu được: '+r.error.message);return;} closeForm(); loadPlaces(); });
+      q.then(function(r){ $('fsave').textContent='Lưu điểm'; $('fsave').disabled=false; if(r.error){ var m=r.error.message||''; if(m.indexOf('TRUNG_DIEM|')>=0){ var x=m.slice(m.indexOf('TRUNG_DIEM|')).split('|'); fmsg(dupMsg(x[1],x[2],x[3],x[4]==='1')); } else fmsg('Không lưu được: '+m); return;} closeForm(); loadPlaces(); });
     };
     if(file){ var ext=(file.name.split('.').pop()||'jpg').toLowerCase(); var path=(myId()||'anon')+'/'+Date.now()+'.'+ext; SB.storage.from('places').upload(path,file,{upsert:true}).then(function(u){ if(u.error){alert('Lỗi tải ảnh, vẫn lưu điểm không ảnh.'); doSave(editId?undefined:null); return;} doSave(SB.storage.from('places').getPublicUrl(path).data.publicUrl); }); }
     else { doSave(editId?undefined:null); }
