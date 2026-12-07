@@ -196,7 +196,7 @@
   // tiền xuống phòng nếu trung tâm đạt p% (secured: chặng đã chốt dùng kết quả thật; chặng chưa chốt coi như đạt nếu p ≥ mốc)
   function downAt(p, assumeCh){
     var sum=0;
-    S.ch.forEach(function(x,i){ if(i===2) return; var ok=x.passed?(x.cHit&&x.hits.length>0):(p>=x.c.pct); if(ok) sum+=x.c.phong; });
+    S.ch.forEach(function(x,i){ if(i===2) return; var ok=x.passed?(x.cHit&&x.hits.length>0):assumeCh?(p>=x.c.pct):(S.cRev/S.dayN*(parseInt(x.c.cut.slice(8,10),10)-1)>=G.target*x.c.pct/100); if(ok) sum+=x.c.phong; });
     if(p>=100) sum+=G.chang[2].phong;
     return sum+pushAt(p);
   }
