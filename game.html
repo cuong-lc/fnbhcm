@@ -31,7 +31,6 @@
   .gm-track{position:relative;height:16px;border-radius:10px;background:#EFE7D6;margin:34px 0 30px}
   .gm-dark .gm-track{background:rgba(255,255,255,.12)}
   .gm-fill{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,#C8912E,#E7C877);transition:width 1s ease}
-  .gm-proj{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:repeating-linear-gradient(45deg,rgba(200,145,46,.28) 0 6px,rgba(200,145,46,.12) 6px 12px)}
   .gm-mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:#8a6a1e}
   .gm-mk.ok{background:#16a34a}
   .gm-mk .t{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;margin-bottom:3px}
@@ -45,7 +44,20 @@
   .gm-src h3{font-size:15px;margin:0 0 2px}
   .gm-src .amt{font-size:24px;font-weight:800;color:#17130D;margin:4px 0}
   .gm-src ul{list-style:none;padding:0;margin:8px 0 0}
-  .gm-src li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-top:1px dashed var(--line)}
+  .gm-src li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:7px 0;border-top:1px dashed var(--line)}
+  .gm-st{display:block!important;padding:12px 0!important}
+  .gm-st .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .gm-st .h b{font-size:14px;color:#17130D}
+  .gm-st .h .money{font-size:15px;font-weight:800;color:#8a6a1e}
+  .gm-st .bar{height:8px;border-radius:6px;background:#EFE7D6;margin:8px 0 6px;overflow:hidden}
+  .gm-st .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#C8912E,#E7C877)}
+  .gm-st.ok .bar i{background:linear-gradient(90deg,#16a34a,#4ade80)}
+  .gm-st .f{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--gray)}
+  .gm-cdx{font-weight:800;font-variant-numeric:tabular-nums;color:#17130D;background:#FBF3E2;border-radius:8px;padding:3px 8px;white-space:nowrap}
+  .gm-cdx.hot{background:#FDECEC;color:#b42318;animation:gmPulse 1s ease-in-out infinite}
+  .gm-cdx.done{background:#EEF0F4;color:#5B6472;animation:none}
+  @keyframes gmPulse{50%{opacity:.55}}
+  @media(prefers-reduced-motion:reduce){.gm-cdx.hot{animation:none}}
   .gm-pill{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px;white-space:nowrap}
   .p-ok{background:#E6F8EC;color:#15803d}.p-run{background:#FBF3E2;color:#8a6a1e}.p-miss{background:#FDECEC;color:#b42318}.p-wait{background:#EEF0F4;color:#5B6472}
   .gm-tag{font-size:11px;font-weight:800;color:#7c5cff;background:#F1EDFF;border-radius:20px;padding:1px 8px;margin-left:4px}
@@ -102,7 +114,7 @@
   </section>
   <section class="section" style="padding-top:0">
     <h2>📈 Kịch bản tiền xuống phòng</h2>
-    <p class="sub">Tổng tối đa theo từng mức hoàn thành của trung tâm. Dòng tô vàng là mức đang dự kiến theo nhịp hiện tại.</p>
+    <p class="sub">Tổng tối đa theo từng mức hoàn thành của trung tâm. Dòng tô vàng là mức trung tâm đang đứng.</p>
     <div id="gm-scn" class="gm-card"></div>
   </section>
   <section class="section" style="padding-top:0">
@@ -172,25 +184,31 @@
   function renderCenter(){
     var ns=nextStation();
     var marks=[{p:20,t:'20%',b:'Trạm 1'},{p:55,t:'55%',b:'Trạm 2'},{p:70,t:'70%',b:'Push 4,8tr',push:1},{p:85,t:'85%',b:'6,4tr',push:1},{p:100,t:'100%',b:'Về đích'}];
-    var w=Math.min(100,S.cPct), pw=Math.min(100,S.projPct);
+    var w=Math.min(100,S.cPct);
     var mk=marks.map(function(m){ return '<div class="gm-mk'+(m.push?' push':'')+(S.cPct>=m.p?' ok':'')+'" style="left:calc('+m.p+'% - 1px)"><span class="t">'+m.t+'</span><span class="b">'+m.b+'</span></div>'; }).join('');
     // mốc kế tiếp + tiền dự kiến tại mốc đó
     var nextM=null; marks.forEach(function(m){ if(!nextM && S.cPct<m.p) nextM=m; });
     var hint='';
     if(nextM){
       var gap=G.target*nextM.p/100-S.cRev;
-      hint='🎯 Sắp tới mốc <b>'+nextM.t+'</b>: trung tâm còn thiếu <b>'+tr(gap)+'</b>. Chạm mốc này thì tiền xuống phòng dự kiến <b>'+tr(downAt(nextM.p,true))+'</b>.';
+      hint='🎯 Sắp tới mốc <b>'+nextM.t+'</b>: trung tâm còn thiếu <b>'+tr(gap)+'</b>. Chạm mốc này thì tiền xuống phòng lên <b>'+tr(downAt(nextM.p,true))+'</b>.';
     } else hint='🏆 Trung tâm đã vượt 100%! Tiền xuống phòng tối đa <b>'+tr(downAt(100,true))+'</b>.';
     var cd='';
     if(ns){ cd='<div><div class="gm-mut" style="margin-bottom:4px">⏳ '+esc(ns.c.nm)+' ('+ns.c.pct+'% '+esc(ns.c.due)+') còn</div><div class="gm-cd" id="gm-cd" data-end="'+ns.c.end+'"></div></div>'; }
     $('gm-center').innerHTML='<div class="gm-row"><div><div class="gm-mut">Doanh thu đăng ký toàn trung tâm'+(S.latest?' · số ngày '+S.latest.slice(8,10)+'/'+S.latest.slice(5,7):'')+'</div><div class="gm-big">'+tr(S.cRev)+' <span style="font-size:18px;color:#c9b98f">/ '+tr(G.target)+' · '+pc(S.cPct)+'</span></div></div>'+cd+'</div>'+
-      '<div class="gm-track"><div class="gm-proj" style="width:'+pw+'%"></div><div class="gm-fill" style="width:'+w+'%"></div>'+mk+'</div>'+
-      '<div class="gm-hint">'+hint+'</div><div class="gm-mut" style="margin-top:8px">Phần sọc là mức dự kiến cuối tháng theo nhịp. Mốc tím là Push Sales (xét theo DTT thực tế cuối tháng).</div>';
+      '<div class="gm-track"><div class="gm-fill" style="width:'+w+'%"></div>'+mk+'</div>'+
+      '<div class="gm-hint">'+hint+'</div><div class="gm-mut" style="margin-top:8px">Mốc tím là Push Sales (xét theo DTT thực tế cuối tháng).</div>';
     tick();
   }
-  function tick(){ var el=$('gm-cd'); if(!el) return; var ms=new Date(el.getAttribute('data-end'))-Date.now(); if(ms<0) ms=0;
-    var d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
-    el.innerHTML='<div><b>'+d+'</b><span>ngày</span></div><div><b>'+h+'</b><span>giờ</span></div><div><b>'+m+'</b><span>phút</span></div><div><b>'+s+'</b><span>giây</span></div>'; }
+  function cdParts(end){ var ms=new Date(end)-Date.now(); if(ms<0) ms=0; return {ms:ms,d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),s:Math.floor(ms%6e4/1e3)}; }
+  function p2(n){ return (n<10?'0':'')+n; }
+  function tick(){
+    var el=$('gm-cd'); if(el){ var c=cdParts(el.getAttribute('data-end'));
+      el.innerHTML='<div><b>'+c.d+'</b><span>ngày</span></div><div><b>'+p2(c.h)+'</b><span>giờ</span></div><div><b>'+p2(c.m)+'</b><span>phút</span></div><div><b>'+p2(c.s)+'</b><span>giây</span></div>'; }
+    Array.prototype.forEach.call(document.querySelectorAll('.gm-cdx[data-end]'),function(x){ var c=cdParts(x.getAttribute('data-end'));
+      if(!c.ms){ x.className='gm-cdx done'; x.textContent='⏹ Hết giờ'; return; }
+      x.className='gm-cdx'+(c.ms<48*36e5?' hot':''); x.textContent='⏱ '+(c.d?c.d+'n ':'')+p2(c.h)+':'+p2(c.m)+':'+p2(c.s); });
+  }
 
   // tiền xuống phòng nếu trung tâm đạt p% (secured: chặng đã chốt dùng kết quả thật; chặng chưa chốt coi như đạt nếu p ≥ mốc)
   function downAt(p, assumeCh){
@@ -204,22 +222,25 @@
     var ch=S.ch;
     function st(x){ if(x.passed) return x.cHit?pill('p-ok','✅ Đã đạt'):pill('p-miss','✖ Trượt'); return x.cHit?pill('p-ok','✅ Đang đạt'):pill('p-run','⏳ Còn '+tr(G.target*x.c.pct/100-x.center)); }
     var a='<div class="gm-card gm-src"><h3>🏛️ Thưởng KKD cấp Trung tâm</h3><div class="gm-mut">Công ty thưởng trung tâm khi đạt mốc</div><div class="amt">tối đa 9tr</div><ul>'+
-      ch.map(function(x){ return '<li><span>'+esc(x.c.nm)+' · '+x.c.pct+'% '+esc(x.c.due)+'<br><span class="gm-mut">'+tr(x.c.hu)+'</span></span>'+st(x)+'</li>'; }).join('')+
+      ch.map(function(x){ var need=G.target*x.c.pct/100, prog=Math.min(100,x.center/need*100), ok=x.cHit;
+        var right=x.passed?(ok?pill('p-ok','✅ Đã đạt'):pill('p-miss','✖ Trượt')):(ok?pill('p-ok','✅ Đã chạm mốc'):'<span>Còn thiếu <b style="color:#17130D">'+tr(need-x.center)+'</b></span>');
+        return '<li class="gm-st'+(ok?' ok':'')+'"><div class="h"><b>'+esc(x.c.nm)+' · '+x.c.pct+'%</b><span class="money">'+tr(x.c.hu)+'</span></div>'+
+          '<div class="bar"><i style="width:'+prog+'%"></i></div>'+
+          '<div class="f">'+right+(x.passed?'<span class="gm-mut">'+esc(x.c.due)+'</span>':'<span class="gm-cdx" data-end="'+x.c.end+'"></span>')+'</div></li>'; }).join('')+
       '</ul><div class="gm-note">Phần giữ lại quỹ trung tâm tối đa 5,7tr.</div></div>';
     var b='<div class="gm-card gm-src"><h3>🎁 Phần trích xuống phòng</h3><div class="gm-mut">Trích từ hũ KKD, chia cho phòng đạt mốc</div><div class="amt">tối đa 3,3tr</div><ul>'+
       ch.map(function(x){ return '<li><span>'+esc(x.c.nm)+' · '+(x.c.phong===4e5?'20%':'50%')+' hũ</span><b>'+tr(x.c.phong)+'</b></li>'; }).join('')+
       '</ul><div class="gm-note">Trung tâm trượt trạm 1 hoặc 2: phòng nào vẫn đạt mốc của mình được hũ <b>50 điểm HUB</b> chia đều thành viên.</div></div>';
-    var pp=pushAt(S.projPct);
     var c='<div class="gm-card gm-src"><h3>🚀 Push Sales <span class="gm-tag">ngân sách riêng</span></h3><div class="gm-mut">Xét theo DTT thực tế cuối tháng</div><div class="amt">tối đa 8,1tr</div><ul>'+
-      G.push.map(function(x,i){ var hi=G.push[i+1]?G.push[i+1].min:null; var on=S.projPct>=x.min&&(hi==null||S.projPct<hi); return '<li><span>DTT '+x.min+'%'+(hi?'–dưới '+hi+'%':' trở lên')+'</span><b>'+tr(x.amt)+(on?' 👈':'')+'</b></li>'; }).join('')+
-      '</ul><div class="gm-note">Cần đạt ít nhất 70% kế hoạch đăng ký và gửi chương trình. Theo nhịp hiện tại dự kiến: <b>'+(pp?tr(pp):'chưa đủ 70%')+'</b>.</div></div>';
+      G.push.map(function(x,i){ var hi=G.push[i+1]?G.push[i+1].min:null; var on=S.cPct>=x.min&&(hi==null||S.cPct<hi); return '<li><span>DTT '+x.min+'%'+(hi?'–dưới '+hi+'%':' trở lên')+'</span><b>'+tr(x.amt)+(on?' 👈':'')+'</b></li>'; }).join('')+
+      '</ul><div class="gm-note">Cần đạt ít nhất 70% kế hoạch đăng ký và gửi chương trình. Trung tâm đang ở <b>'+pc(S.cPct)+'</b>.</div></div>';
     $('gm-src').innerHTML=a+b+c;
   }
 
   function renderLanes(){
     var cur=S.ch.filter(function(x){return !x.passed;})[0]||S.ch[2];
     var list=G.depts.map(function(d){ var v=S.live[d.k]; return {d:d,v:v,p:v/d.t*100}; }).sort(function(a,b){return b.p-a.p;});
-    var pushNow=pushAt(S.projPct);
+    var pushNow=pushAt(S.cPct);
     $('gm-lanes').innerHTML=list.map(function(o,idx){
       var d=o.d;
       var mk=G.chang.map(function(c){ return '<div class="gm-mk'+(o.p>=c.pct?' ok':'')+'" style="left:calc('+c.pct+'% - 1px)"><span class="t">'+c.pct+'%</span><span class="b">'+tr(d.t*c.pct/100)+'</span></div>'; }).join('');
@@ -238,16 +259,16 @@
         '<div><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+tr(o.v)+' · '+pc(o.p)+'</b><span class="gm-mut">'+near+'</span></div><div class="gm-track"><div class="gm-fill" style="width:'+Math.min(100,o.p)+'%"></div>'+mk+'</div><div class="gm-chips">'+chips+'</div></div>'+
         '<div class="gm-money">Nếu chốt bây giờ: <b>'+(money?dong(money):'0đ')+'</b>'+(diem?' + <b>'+diem+' điểm</b> (≈'+(Math.round(diem/d.n*10)/10).toString().replace('.',',')+' điểm/người)':'')+
         (lines.length?'<div class="gm-mut">'+lines.map(esc).join(' · ')+'</div>':'')+
-        '<div class="gm-mut">Push Sales dự kiến: '+(push?dong(push):'— (TT chưa tới 70%)')+'</div></div></div>';
+        '<div class="gm-mut">Push Sales: '+(push?dong(push):'mở khi TT đạt 70%')+'</div></div></div>';
     }).join('');
   }
 
   function renderScn(){
     var rows=[{t:'Dưới 70%',p:60},{t:'70% – dưới 85%',p:70},{t:'85% – dưới 100%',p:85},{t:'Đạt 100%',p:100}];
-    var pj=S.projPct;
+    var pj=S.cPct;
     $('gm-scn').innerHTML='<div style="overflow-x:auto"><table class="gm-tb"><tr><th>Trung tâm hoàn thành</th><th>Trích KKD xuống phòng</th><th>Push Sales</th><th>Tổng xuống phòng</th></tr>'+
       rows.map(function(r,i){ var hi=rows[i+1]?rows[i+1].p:1e9; var now=pj>=(i?r.p:0)&&pj<hi; var kkd=downAt(r.p,true)-pushAt(r.p);
-        return '<tr'+(now?' class="now"':'')+'><td>'+r.t+(now?' 👈 dự kiến':'')+'</td><td>'+tr(kkd)+'</td><td>'+(pushAt(r.p)?tr(pushAt(r.p)):'0')+'</td><td><b>'+tr(downAt(r.p,true))+'</b></td></tr>'; }).join('')+
+        return '<tr'+(now?' class="now"':'')+'><td>'+r.t+(now?' 👈 đang ở đây':'')+'</td><td>'+tr(kkd)+'</td><td>'+(pushAt(r.p)?tr(pushAt(r.p)):'0')+'</td><td><b>'+tr(downAt(r.p,true))+'</b></td></tr>'; }).join('')+
       '</table></div><div class="gm-note">Phần trích KKD tính theo kết quả các trạm đã chốt; trạm chưa chốt coi như đạt. Không cộng 9tr thưởng KKD trung tâm vào tiền chia phòng.</div>';
   }
 
@@ -257,7 +278,7 @@
       '<li><b>Phần trích xuống phòng:</b> 400k ở trạm 1, 400k ở trạm 2, 2,5tr khi về đích. Chỉ phòng đạt mốc của mình mới được chia, chia theo tỷ trọng mục tiêu giữa các phòng đạt mốc: <i>tiền phòng = hũ × mục tiêu phòng ÷ tổng mục tiêu các phòng đạt</i>.</li>'+
       '<li><b>Trung tâm trượt trạm 1 hoặc 2:</b> không có hũ tiền trạm đó. Phòng nào vẫn đạt mốc của mình nhận <b>50 điểm HUB</b>, chia đều cho thành viên phòng.</li>'+
       '<li><b>Push Sales</b> là ngân sách riêng, không nằm trong 9tr KKD. Trung tâm cần đạt ít nhất 70% kế hoạch đăng ký và gửi chương trình. Mức chi theo DTT thực tế cuối tháng: 70–dưới 85% tối đa 4,8tr; 85–dưới 100% tối đa 6,4tr; từ 100% tối đa 8,1tr.</li>'+
-      '<li><b>Push Sales chia xuống phòng</b> trên trang này đang <b>dự kiến</b> theo tỷ trọng mục tiêu phòng (trên 2,65 tỷ), chưa phải quy định chính thức.</li>'+
+      '<li><b>Push Sales chia xuống phòng</b> trên trang này đang <b>tạm chia</b> theo tỷ trọng mục tiêu phòng (trên 2,65 tỷ), chưa phải quy định chính thức.</li>'+
       '<li>Doanh thu trực thuộc trung tâm (phần 75tr) cộng vào tiến độ trung tâm, không tính cho phòng nào.</li>'+
       '<li>Tiền chia tới cấp phòng, làm tròn tới 1.000đ. Số chốt trạm lấy theo báo cáo sáng hôm sau ngày hạn (số đến hết ngày hạn).</li>'+
       '</ol>';
