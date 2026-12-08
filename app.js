@@ -138,7 +138,8 @@
     const tools = (isGD ? [["video.html", '🎬 Kho video <span class="soon">Beta</span>']] : []).concat([["kichban.html", '💬 Kịch bản chốt <span class="soon">Coming soon</span>']]).concat(isLeader ? [["camnangleader.html", "📘 Cẩm nang Leader"]] : []);
     const levels = LEVELS.filter(canSeeLevel).filter((l) => !(staff && l.id === "c3")).map((l) => [l.file, l.short]).concat(staff ? [] : [["rubric.html", "📏 Rubric"]]);
     const admin = isGD ? [["popup.html", "🎁 Quản lý Popup"], ["badges.html", "🏛️ Phong Thần"], ["report.html", "📊 Báo cáo tuần"], ["people.html", "🔒 Hồ sơ NS"]] : [];
-    const menu = [["index.html", "🏠 Trang chủ"], ["map.html", "🗺️ Bản đồ KH"], { label: "🧰 Công cụ", items: tools }, { label: "📚 Khung năng lực", items: levels }]
+    const alarm = new Date() < new Date("2027-01-01T00:00:00+07:00") ? [["game.html", '<span class="mbc" aria-hidden="true"></span>Báo động đỏ']] : [];
+    const menu = [["index.html", "🏠 Trang chủ"]].concat(alarm).concat([["map.html", "🗺️ Bản đồ KH"], { label: "🧰 Công cụ", items: tools }, { label: "📚 Khung năng lực", items: levels }])
       .concat(admin.length ? [{ label: "⚙️ Quản trị", items: admin }] : [])
       .concat(window.CLF_READY ? [["profile.html", "👤 Hồ sơ của tôi"]] : []);
     const link = ([f, t]) => `<a href="${f}" class="${f === activeFile ? "active" : ""}">${t}</a>`;

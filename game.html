@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#17130D">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Đường đua Tháng 12 · FNBHCM HUB</title>
+<title>🚨 Chiến dịch Mùa đông 2026 · FNBHCM HUB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=11161650">
@@ -86,19 +86,125 @@
   .gm-rules li{margin:4px 0}
   details.gm-card summary{cursor:pointer;font-weight:800;font-size:15px}
   .gm-note{font-size:12px;color:var(--gray);margin-top:8px}
+  /* ===== Giao diện A: phòng chỉ huy báo động đỏ ===== */
+  body.redalert{background:#0f0505;color:#fde2e2}
+  body.redalert::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;animation:raSiren 1.8s ease-in-out infinite}
+  body.redalert.lv3::after{animation-duration:.9s}
+  @keyframes raSiren{0%,100%{box-shadow:inset 0 0 0 4px #dc2626,inset 0 0 60px rgba(220,38,38,.35)}50%{box-shadow:inset 0 0 0 4px #450a0a,inset 0 0 0 rgba(220,38,38,0)}}
+  body.redalert.lv1::after{animation:none;box-shadow:inset 0 0 0 3px #b45309}
+  .ra-tape{height:30px;background:repeating-linear-gradient(-45deg,#facc15 0 14px,#111 14px 28px);background-size:40px 40px;animation:raTape 1.2s linear infinite;display:flex;align-items:center;justify-content:center}
+  .ra-tape span{background:#facc15;color:#111;font-weight:800;font-size:13px;letter-spacing:.6px;padding:3px 12px;border-radius:4px;text-transform:uppercase}
+  @keyframes raTape{to{background-position:40px 0}}
+  body.redalert .hero{background:radial-gradient(ellipse at 20% 0%,#5b0d0d 0%,#1a0606 60%,#0f0505 100%);border-bottom:1px solid #7f1d1d}
+  body.redalert .hero .box1,body.redalert .hero .box2{display:none}
+  body.redalert .hero .eyebrow{color:#fca5a5}
+  body.redalert .hero h1{color:#fff;font-size:34px;text-shadow:0 0 18px rgba(239,68,68,.55)}
+  body.redalert .hero p{color:#fecaca}
+  .ra-siren{display:inline-block;animation:raBlink .8s steps(2,start) infinite}
+  @keyframes raBlink{to{visibility:hidden}}
+  body.redalert .section h2{color:#fff}
+  body.redalert .sub{color:#fca5a5}
+  body.redalert .sub b{color:#fff}
+  body.redalert .gm-card{background:#1a0808;border:1px solid #7f1d1d;box-shadow:0 0 0 1px rgba(127,29,29,.3),0 10px 30px rgba(0,0,0,.5);color:#fde2e2}
+  body.redalert .gm-dark{background:linear-gradient(135deg,#2a0909,#120404);border:1px solid #991b1b}
+  body.redalert .gm-mut,body.redalert .gm-note{color:#f3a5a5}
+  body.redalert .gm-dark .gm-mut{color:#f3a5a5}
+  body.redalert .gm-big{color:#fff}
+  body.redalert .gm-track,body.redalert .gm-st .bar{background:#3b1010}
+  body.redalert .gm-fill,body.redalert .gm-st .bar i{background:linear-gradient(90deg,#b91c1c,#f87171)}
+  body.redalert .gm-st.ok .bar i{background:linear-gradient(90deg,#16a34a,#4ade80)}
+  body.redalert .gm-mk{background:#fca5a5}
+  body.redalert .gm-mk.ok{background:#4ade80}
+  body.redalert .gm-mk.push{background:#a78bfa}
+  body.redalert .gm-hint b{color:#fde047}
+  body.redalert .gm-cd div{background:#2a0b0b;border:1px solid #991b1b}
+  body.redalert .gm-cd b{color:#ff4d4d;text-shadow:0 0 10px rgba(255,77,77,.6);font-size:26px}
+  body.redalert .gm-cd span{color:#fca5a5}
+  body.redalert .gm-cd .cs{background:#7f1d1d;border-color:#ef4444}
+  body.redalert .gm-cd .cs b{color:#fff}
+  body.redalert .gm-src h3,body.redalert .gm-st .h b,body.redalert .gm-src .amt{color:#fff}
+  body.redalert .gm-st .h .money{color:#fde047}
+  body.redalert .gm-src li{border-top-color:#4c1414}
+  body.redalert .gm-src li b{color:#fff}
+  body.redalert .gm-st .f{color:#f3a5a5}
+  .gm-miss{color:#fff;font-weight:800}
+  body.redalert .gm-miss{color:#ff4d4d;animation:raPulse 1s ease-in-out infinite}
+  @keyframes raPulse{50%{opacity:.45}}
+  body.redalert .gm-cdx{background:#2a0b0b;color:#fecaca;border:1px solid #7f1d1d}
+  body.redalert .gm-cdx.hot{background:#991b1b;color:#fff;border-color:#ef4444}
+  body.redalert .gm-tag{background:#2e1065;color:#c4b5fd}
+  body.redalert .p-ok{background:#052e16;color:#86efac}
+  body.redalert .p-miss{background:#450a0a;color:#fca5a5}
+  body.redalert .p-run,body.redalert .p-wait{background:#2a0b0b;color:#fecaca;border:1px solid #5b1414}
+  body.redalert .gm-lane{border-top-color:#3b1010}
+  body.redalert .gm-lane .nm{color:#fff}
+  body.redalert .gm-lane .nm small{color:#f3a5a5}
+  body.redalert .gm-rank{background:#3b1010;color:#fecaca}
+  body.redalert .gm-rank.r1{background:linear-gradient(135deg,#dc2626,#fbbf24);color:#fff}
+  body.redalert .gm-money b{color:#fde047}
+  body.redalert .gm-tb th{color:#f3a5a5}
+  body.redalert .gm-tb th,body.redalert .gm-tb td{border-bottom-color:#3b1010}
+  body.redalert .gm-tb tr.now td{background:#450a0a;color:#fff}
+  body.redalert details.gm-card summary{color:#fff}
+  body.redalert .gm-rules b{color:#fff}
+  body.redalert .foot{background:#0a0303}
+  @media(prefers-reduced-motion:reduce){body.redalert::after,.ra-tape,.ra-siren,body.redalert .gm-miss{animation:none!important}}
+  /* topbar gọn: chỉ nút về trang chủ */
+  body.redalert{overflow-x:hidden}
+  body.redalert .topbar{background:#1a0606;border-bottom:1px solid #7f1d1d}
+  body.redalert .topbar .brand{color:#fff}
+  body.redalert #nav,body.redalert #navbell,body.redalert #bellpop,body.redalert #navtoggle,body.redalert #hub-tick,body.redalert #toc,body.redalert #tocfab{display:none!important}
+  .ra-home{margin-left:auto;background:#dc2626;color:#fff!important;font-weight:800;font-size:14px;padding:8px 16px;border-radius:10px;text-decoration:none;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+  .ra-home:hover{background:#ef4444}
+  /* nháy cả trang */
+  body.redalert::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:54;background:radial-gradient(ellipse at center,rgba(255,0,0,.05),rgba(255,0,0,.28));opacity:0;animation:raFlash 1s ease-in-out infinite}
+  body.redalert.lv3::before{animation-duration:.6s}
+  body.redalert.lv1::before{animation-duration:2s}
+  @keyframes raFlash{50%{opacity:1}}
+  body.redalert::after{animation-duration:1s}
+  @keyframes raSiren{0%,100%{box-shadow:inset 0 0 0 7px #ff1a1a,inset 0 0 90px rgba(255,26,26,.55)}50%{box-shadow:inset 0 0 0 7px #3a0606,inset 0 0 0 rgba(255,26,26,0)}}
+  body.redalert .gm-card{animation:raCard 1s ease-in-out infinite}
+  @keyframes raCard{50%{border-color:#ef4444;box-shadow:0 0 22px rgba(239,68,68,.45)}}
+  /* đèn xoay cảnh báo */
+  .bc{position:relative;width:70px;height:92px;flex:none}
+  .bc .dome{position:absolute;left:7px;right:7px;top:0;height:60px;border-radius:30px 30px 6px 6px;background:radial-gradient(circle at 35% 30%,#ffb3b3 0%,#ff2020 40%,#8b0000 100%);overflow:hidden;animation:bcGlow .5s ease-in-out infinite alternate}
+  .bc .dome::before{content:"";position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,255,255,.95) 75%,transparent 88%);animation:raSpin .8s linear infinite}
+  .bc .dome::after{content:"";position:absolute;left:10px;top:8px;width:12px;height:26px;border-radius:8px;background:rgba(255,255,255,.55)}
+  .bc .rim{position:absolute;left:3px;right:3px;top:58px;height:8px;background:#9b9b9b;border-radius:3px}
+  .bc .base{position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(#ffffff,#c9c9c9);border-radius:4px 4px 10px 10px}
+  .bc.sm{transform:scale(.55);transform-origin:top right}
+  @keyframes bcGlow{from{box-shadow:0 0 18px 6px rgba(255,30,30,.55)}to{box-shadow:0 0 50px 22px rgba(255,30,30,.95)}}
+  @keyframes raSpin{to{transform:rotate(360deg)}}
+  .ra-beacon{position:fixed;right:22px;top:76px;z-index:57;pointer-events:none}
+  .ra-beam{position:fixed;width:300vmax;height:300vmax;right:calc(57px - 150vmax);top:calc(105px - 150vmax);pointer-events:none;z-index:56;mix-blend-mode:screen;background:conic-gradient(from 0deg,rgba(255,40,40,0) 0deg,rgba(255,60,60,.45) 12deg,rgba(255,40,40,0) 30deg,transparent 180deg,rgba(255,40,40,0) 180deg,rgba(255,60,60,.45) 192deg,rgba(255,40,40,0) 210deg,transparent 360deg);animation:raSpin 1.6s linear infinite}
+  body.redalert.lv3 .ra-beam{animation-duration:1s}
+  .ra-hero{display:flex;align-items:center;gap:22px}
+  @media(max-width:700px){.ra-beacon{top:64px;right:10px}.ra-beacon .bc{transform:scale(.6);transform-origin:top right}.ra-hero .bc{display:none}}
+  @media(prefers-reduced-motion:reduce){body.redalert::before,.ra-beam,.bc .dome,.bc .dome::before,body.redalert .gm-card{animation:none!important}.ra-beam{display:none}}
+  /* thanh tiến độ gấp gáp */
+  body.redalert .gm-fill,body.redalert .gm-st .bar i{background:repeating-linear-gradient(-45deg,#ff4545 0 10px,#b91c1c 10px 20px);background-size:28px 28px;animation:raStripe .5s linear infinite,raBar .5s ease-in-out infinite alternate}
+  body.redalert .gm-st.ok .bar i{background:repeating-linear-gradient(-45deg,#4ade80 0 10px,#16a34a 10px 20px);background-size:28px 28px;animation:raStripe 1s linear infinite}
+  body.redalert .gm-fill::after{content:"";position:absolute;right:-3px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 12px 5px #ff3030;animation:raBar .5s ease-in-out infinite alternate}
+  @keyframes raStripe{to{background-position:28px 0}}
+  @keyframes raBar{from{filter:brightness(1);box-shadow:0 0 4px rgba(255,48,48,.4)}to{filter:brightness(1.45);box-shadow:0 0 16px 3px rgba(255,48,48,.85)}}
+  @media(prefers-reduced-motion:reduce){body.redalert .gm-fill,body.redalert .gm-st .bar i,body.redalert .gm-fill::after{animation:none!important}}
 </style>
 </head>
-<body data-page="game">
+<body data-page="game" class="redalert">
 <div class="topbar"><div class="wrap">
   <a class="brand" href="index.html"><span class="dot"></span> FNBHCM HUB</a>
   <nav class="nav" id="nav"></nav>
+  <a class="ra-home" href="index.html">← Về trang chủ</a>
 </div></div>
 
+<div class="ra-beam" aria-hidden="true"></div>
+<div class="ra-beacon" aria-hidden="true"><div class="bc"><div class="dome"></div><div class="rim"></div><div class="base"></div></div></div>
+<div class="ra-tape"><span id="ra-msg">⚠️ Báo động đỏ</span></div>
 <header class="hero">
   <span class="box1"></span><span class="box2"></span>
   <div class="wrap">
-    <div class="eyebrow">Game thưởng · Trung tâm FNB 1 HCM</div>
-    <h1>🏁 Đường đua Tháng 12</h1>
+    <div class="eyebrow">Lệnh khẩn · Trung tâm FNB 1 HCM</div>
+    <div class="ra-hero"><div class="bc" aria-hidden="true"><div class="dome"></div><div class="rim"></div><div class="base"></div></div><h1>Chiến dịch Mùa đông 2026</h1></div>
     <p>Ba trạm: 20% đến hết 10/12 · 55% đến hết 20/12 · 100% đến hết 31/12. Phòng đua theo % mục tiêu của chính phòng mình, nên phòng nhỏ hay phòng lớn đều có cửa.</p>
   </div>
 </header>
@@ -106,22 +212,22 @@
 <main class="wrap">
   <section class="section" style="padding-top:16px"><div id="gm-center" class="gm-card gm-dark"><div class="gm-mut">Đang tải…</div></div></section>
   <section class="section" style="padding-top:0">
-    <h2>💰 Ba nguồn tiền</h2>
+    <h2>🧨 Kho đạn: ba nguồn tiền</h2>
     <p class="sub">Tách bạch: thưởng KKD trung tâm, phần trích xuống phòng, và ngân sách Push Sales riêng.</p>
     <div id="gm-src" class="gm-3"></div>
   </section>
   <section class="section" style="padding-top:0">
-    <h2>🏎️ Đường đua các phòng</h2>
+    <h2>⚔️ Mặt trận các phòng</h2>
     <p class="sub">Xếp theo % mục tiêu phòng. Số tiền là <b>nếu chốt theo số hiện tại</b>, chưa phải tiền thật.</p>
     <div id="gm-lanes" class="gm-card"></div>
   </section>
   <section class="section" style="padding-top:0">
-    <h2>📈 Kịch bản tiền xuống phòng</h2>
-    <p class="sub">Tổng tối đa theo từng mức hoàn thành của trung tâm. Dòng tô vàng là mức trung tâm đang đứng.</p>
+    <h2>🎯 Chiến lợi phẩm theo kịch bản</h2>
+    <p class="sub">Tổng tối đa theo từng mức hoàn thành của trung tâm. Dòng tô đỏ là mức trung tâm đang đứng.</p>
     <div id="gm-scn" class="gm-card"></div>
   </section>
   <section class="section" style="padding-top:0">
-    <details class="gm-card"><summary>📜 Luật chơi</summary><div id="gm-rules" class="gm-rules"></div></details>
+    <details class="gm-card"><summary>📜 Quân lệnh</summary><div id="gm-rules" class="gm-rules"></div></details>
   </section>
 </main>
 
@@ -207,6 +313,8 @@
   function p2(n){ return (n<10?'0':'')+n; }
   function tick(){
     var el=$('gm-cd'); if(el){ var c=cdParts(el.getAttribute('data-end'));
+      var lv=c.ms<24*36e5?3:c.ms<72*36e5?2:1; if(document.body.getAttribute('data-lv')!=lv){ document.body.classList.remove('lv1','lv2','lv3'); document.body.classList.add('lv'+lv); document.body.setAttribute('data-lv',lv); }
+      var ns=nextStation(), m=$('ra-msg'); if(m&&ns) m.textContent=(lv===1?'⚠️ Cảnh báo':'🚨 Báo động đỏ')+' · còn '+(c.d?c.d+' ngày ':'')+c.h+' giờ tới '+ns.c.nm+' ('+ns.c.pct+'%) · thiếu '+tr(G.target*ns.c.pct/100-S.cRev);
       el.innerHTML='<div><b>'+c.d+'</b><span>ngày</span></div><div><b>'+p2(c.h)+'</b><span>giờ</span></div><div><b>'+p2(c.m)+'</b><span>phút</span></div><div><b>'+p2(c.s)+'</b><span>giây</span></div><div class="cs"><b id="gm-cs">00</b><span>khắc</span></div>'; }
     Array.prototype.forEach.call(document.querySelectorAll('.gm-cdx[data-end]'),function(x){ var c=cdParts(x.getAttribute('data-end'));
       if(!c.ms){ x.className='gm-cdx done'; x.textContent='⏹ Hết giờ'; return; }
@@ -226,7 +334,7 @@
     function st(x){ if(x.passed) return x.cHit?pill('p-ok','✅ Đã đạt'):pill('p-miss','✖ Trượt'); return x.cHit?pill('p-ok','✅ Đang đạt'):pill('p-run','⏳ Còn '+tr(G.target*x.c.pct/100-x.center)); }
     var a='<div class="gm-card gm-src"><h3>🏛️ Thưởng KKD cấp Trung tâm</h3><div class="gm-mut">Công ty thưởng trung tâm khi đạt mốc</div><div class="amt">tối đa 9tr</div><ul>'+
       ch.map(function(x){ var need=G.target*x.c.pct/100, prog=Math.min(100,x.center/need*100), ok=x.cHit;
-        var right=x.passed?(ok?pill('p-ok','✅ Đã đạt'):pill('p-miss','✖ Trượt')):(ok?pill('p-ok','✅ Đã chạm mốc'):'<span>Còn thiếu <b style="color:#17130D">'+tr(need-x.center)+'</b></span>');
+        var right=x.passed?(ok?pill('p-ok','✅ Đã đạt'):pill('p-miss','✖ Trượt')):(ok?pill('p-ok','✅ Đã chạm mốc'):'<span>Còn thiếu <b class="gm-miss">'+tr(need-x.center)+'</b></span>');
         return '<li class="gm-st'+(ok?' ok':'')+'"><div class="h"><b>'+esc(x.c.nm)+' · '+x.c.pct+'%</b><span class="money">'+tr(x.c.hu)+'</span></div>'+
           '<div class="bar"><i style="width:'+prog+'%"></i></div>'+
           '<div class="f">'+right+(x.passed?'<span class="gm-mut">'+esc(x.c.due)+'</span>':'<span class="gm-cdx" data-end="'+x.c.end+'"></span>')+'</div></li>'; }).join('')+
