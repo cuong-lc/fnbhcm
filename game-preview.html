@@ -149,20 +149,55 @@
   body.redalert .gm-rules b{color:#fff}
   body.redalert .foot{background:#0a0303}
   @media(prefers-reduced-motion:reduce){body.redalert::after,.ra-tape,.ra-siren,body.redalert .gm-miss{animation:none!important}}
+  /* topbar gọn: chỉ nút về trang chủ */
+  body.redalert{overflow-x:hidden}
+  body.redalert .topbar{background:#1a0606;border-bottom:1px solid #7f1d1d}
+  body.redalert .topbar .brand{color:#fff}
+  body.redalert #nav,body.redalert #navbell,body.redalert #bellpop,body.redalert #navtoggle,body.redalert #hub-tick,body.redalert #toc,body.redalert #tocfab{display:none!important}
+  .ra-home{margin-left:auto;background:#dc2626;color:#fff!important;font-weight:800;font-size:14px;padding:8px 16px;border-radius:10px;text-decoration:none;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+  .ra-home:hover{background:#ef4444}
+  /* nháy cả trang */
+  body.redalert::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:54;background:radial-gradient(ellipse at center,rgba(255,0,0,.05),rgba(255,0,0,.28));opacity:0;animation:raFlash 1s ease-in-out infinite}
+  body.redalert.lv3::before{animation-duration:.6s}
+  body.redalert.lv1::before{animation-duration:2s}
+  @keyframes raFlash{50%{opacity:1}}
+  body.redalert::after{animation-duration:1s}
+  @keyframes raSiren{0%,100%{box-shadow:inset 0 0 0 7px #ff1a1a,inset 0 0 90px rgba(255,26,26,.55)}50%{box-shadow:inset 0 0 0 7px #3a0606,inset 0 0 0 rgba(255,26,26,0)}}
+  body.redalert .gm-card{animation:raCard 1s ease-in-out infinite}
+  @keyframes raCard{50%{border-color:#ef4444;box-shadow:0 0 22px rgba(239,68,68,.45)}}
+  /* đèn xoay cảnh báo */
+  .bc{position:relative;width:70px;height:92px;flex:none}
+  .bc .dome{position:absolute;left:7px;right:7px;top:0;height:60px;border-radius:30px 30px 6px 6px;background:radial-gradient(circle at 35% 30%,#ffb3b3 0%,#ff2020 40%,#8b0000 100%);overflow:hidden;animation:bcGlow .5s ease-in-out infinite alternate}
+  .bc .dome::before{content:"";position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,255,255,.95) 75%,transparent 88%);animation:raSpin .8s linear infinite}
+  .bc .dome::after{content:"";position:absolute;left:10px;top:8px;width:12px;height:26px;border-radius:8px;background:rgba(255,255,255,.55)}
+  .bc .rim{position:absolute;left:3px;right:3px;top:58px;height:8px;background:#9b9b9b;border-radius:3px}
+  .bc .base{position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(#ffffff,#c9c9c9);border-radius:4px 4px 10px 10px}
+  .bc.sm{transform:scale(.55);transform-origin:top right}
+  @keyframes bcGlow{from{box-shadow:0 0 18px 6px rgba(255,30,30,.55)}to{box-shadow:0 0 50px 22px rgba(255,30,30,.95)}}
+  @keyframes raSpin{to{transform:rotate(360deg)}}
+  .ra-beacon{position:fixed;right:22px;top:76px;z-index:57;pointer-events:none}
+  .ra-beam{position:fixed;width:300vmax;height:300vmax;right:calc(57px - 150vmax);top:calc(105px - 150vmax);pointer-events:none;z-index:56;mix-blend-mode:screen;background:conic-gradient(from 0deg,rgba(255,40,40,0) 0deg,rgba(255,60,60,.45) 12deg,rgba(255,40,40,0) 30deg,transparent 180deg,rgba(255,40,40,0) 180deg,rgba(255,60,60,.45) 192deg,rgba(255,40,40,0) 210deg,transparent 360deg);animation:raSpin 1.6s linear infinite}
+  body.redalert.lv3 .ra-beam{animation-duration:1s}
+  .ra-hero{display:flex;align-items:center;gap:22px}
+  @media(max-width:700px){.ra-beacon{top:64px;right:10px}.ra-beacon .bc{transform:scale(.6);transform-origin:top right}.ra-hero .bc{display:none}}
+  @media(prefers-reduced-motion:reduce){body.redalert::before,.ra-beam,.bc .dome,.bc .dome::before,body.redalert .gm-card{animation:none!important}.ra-beam{display:none}}
 </style>
 </head>
 <body data-page="game" class="redalert">
 <div class="topbar"><div class="wrap">
   <a class="brand" href="index.html"><span class="dot"></span> FNBHCM HUB</a>
   <nav class="nav" id="nav"></nav>
+  <a class="ra-home" href="index.html">← Về trang chủ</a>
 </div></div>
 
+<div class="ra-beam" aria-hidden="true"></div>
+<div class="ra-beacon" aria-hidden="true"><div class="bc"><div class="dome"></div><div class="rim"></div><div class="base"></div></div></div>
 <div class="ra-tape"><span id="ra-msg">⚠️ Báo động đỏ</span></div>
 <header class="hero">
   <span class="box1"></span><span class="box2"></span>
   <div class="wrap">
     <div class="eyebrow">Lệnh khẩn · Trung tâm FNB 1 HCM</div>
-    <h1><span class="ra-siren">🚨</span> Chiến dịch Tháng 12</h1>
+    <div class="ra-hero"><div class="bc" aria-hidden="true"><div class="dome"></div><div class="rim"></div><div class="base"></div></div><h1>Chiến dịch Tháng 12</h1></div>
     <p>Ba trạm: 20% đến hết 10/12 · 55% đến hết 20/12 · 100% đến hết 31/12. Phòng đua theo % mục tiêu của chính phòng mình, nên phòng nhỏ hay phòng lớn đều có cửa.</p>
   </div>
 </header>
