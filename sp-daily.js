@@ -1,11 +1,11 @@
-/* 🎯 Popup "Mục tiêu Rành sản phẩm hôm nay" — chỉ trang chủ, sale c0–c1 chưa đủ 77 ô.
+/* 🎯 Popup "Mục tiêu Rành sản phẩm hôm nay" — chỉ trang chủ, mọi cấp (c0–c4) chưa đủ 77 ô.
    Không lưu gì thêm: mỗi lần mở trang đọc sp_quiz_log của chính mình rồi tự tính
    (điện thoại hay máy tính đều ra cùng số). localStorage chỉ dùng cho cờ "đã chúc mừng 77 ô".
    Luật: mục tiêu 5 ô MỚI/ngày (ôn lại ô đã đạt không tính); nếu số ô còn lại chia số ngày
    tới hạn (DEADLINE) > 5 thì mục tiêu tăng lên cho kịp. Chủ nhật tính vào số ngày còn lại,
    nhưng nghỉ Chủ nhật không làm đứt chuỗi. */
 (function () {
-  var PER_DAY = 5, DEADLINE = "2026-12-31", WAIT_H = 8, LEVELS = { c0: 1, c1: 1 };
+  var PER_DAY = 5, DEADLINE = "2026-12-31", WAIT_H = 8, LEVELS = { c0: 1, c1: 1, c2: 1, c3: 1, c4: 1 };
 
   function dkey(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
