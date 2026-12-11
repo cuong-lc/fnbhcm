@@ -107,7 +107,7 @@
   <nav id="stages" class="stages" aria-label="Các chặng"></nav>
   <section id="view"><p class="mut">Đang tải…</p></section>
 </main>
-<script src="sp-data.js?v=5"></script>
+<script src="sp-data.js?v=6"></script>
 <script>
 (function(){
   'use strict';
@@ -229,7 +229,7 @@
     var it = ITEMS[k]; if(!it) return;
     if(!passDates(me)[k] && waitTo(k)){ quiz=null; openGrp[it.g.c]=true; warn('Ô "'+it.n+'" làm lại được lúc '+waitTo(k)+'.'); draw(); window.scrollTo(0,0); return; }
     warn('');
-    var idx = shuffle(it.q.map(function(_,i){ return i; })).slice(0, DRAW);
+    var idx = shuffle(it.q.map(function(_,i){ return i; }).filter(function(i){ return !it.q[i].an; })).slice(0, DRAW);
     quiz = { it:it, done:false, busy:false, qs: idx.map(function(i){ return { i:i, o:shuffle([0,1,2,3]), pick:null }; }) };
     draw(); window.scrollTo(0,0);
   }
@@ -361,7 +361,7 @@
     }).join('')+'</tbody></table></div><p class="mut">Bấm tên để xác nhận bài thao tác và bài demo.</p>' : '<div class="msg">Chưa có nhân sự nào trong danh sách.</div>';
 
     var miss = {};
-    logs.forEach(function(l){ if(set[l.email]) (l.wrong||[]).forEach(function(i){ var it=ITEMS[l.item_key]; if(!it||!it.q[i]) return; var k=l.item_key+'|'+i; (miss[k]=miss[k]||{it:it,i:i,n:0,who:{}}).n++; miss[k].who[l.email]=1; }); });
+    logs.forEach(function(l){ if(set[l.email]) (l.wrong||[]).forEach(function(i){ var it=ITEMS[l.item_key]; if(!it||!it.q[i]||it.q[i].an) return; var k=l.item_key+'|'+i; (miss[k]=miss[k]||{it:it,i:i,n:0,who:{}}).n++; miss[k].who[l.email]=1; }); });
     var top = Object.keys(miss).map(function(k){ return miss[k]; }).sort(function(a,b){ return Object.keys(b.who).length-Object.keys(a.who).length || b.n-a.n; }).slice(0,10);
     h += '<h2>Câu sai nhiều nhất</h2>'+(top.length ? '<div class="next">'+top.map(function(m){ var q=m.it.q[m.i]; return '<div class="item"><b>'+esc(q.q)+'</b><div class="mut">'+esc(m.it.n)+' · '+Object.keys(m.who).length+' người sai, '+m.n+' lượt</div><div>Đáp án: '+esc(q.o[q.a])+'</div></div>'; }).join('')+'</div>' : '<p class="mut">Chưa có ai làm sai câu nào.</p>');
 
