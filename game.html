@@ -364,7 +364,7 @@
         if(x.cHit){ var m=x.c.phong*d.t/x.hitT; money+=m; lines.push(x.c.nm+': '+tr(m)); }
         else if(x.c.diem){ diem+=x.c.diem; lines.push(x.c.nm+': '+x.c.diem+' điểm (TT chưa đạt)'); } });
       var push=pushNow*d.t/SUMT;
-      var nxt=null; G.chang.forEach(function(c){ if(!nxt&&o.p<c.pct) nxt=c; });
+      var nxt=null; S.ch.forEach(function(x){ if(!nxt&&!x.passed&&o.p<x.c.pct) nxt=x.c; }); // bỏ qua trạm đã chốt
       var near=nxt?'🎯 Sắp tới mốc '+nxt.pct+'%: còn '+tr(d.t*nxt.pct/100-o.v):'🏆 Đã về đích';
       return '<div class="gm-lane"><div class="nm"><span class="gm-rank'+(idx===0?' r1':'')+'">'+(idx+1)+'</span>'+esc(d.k)+' HCM<small>'+d.n+' người · mục tiêu '+tr(d.t)+'</small></div>'+
         '<div><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+tr(o.v)+' · '+pc(o.p)+'</b><span class="gm-mut">'+near+'</span></div><div class="gm-track"><div class="gm-fill" style="width:'+Math.min(100,o.p)+'%"></div>'+mk+'</div><div class="gm-chips">'+chips+'</div></div>'+
