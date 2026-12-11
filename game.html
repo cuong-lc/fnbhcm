@@ -276,7 +276,7 @@
     var dayN=latest?Math.max(1,parseInt(latest.slice(8,10),10)-1):1;
     var proj=cRev/dayN*G.days;
     var ch=G.chang.map(function(c,i){
-      var passed=today>c.cut && !(i===2 && today<='2026-12-31');
+      var passed=Date.now()>=new Date(c.end).getTime(); // qua giờ end (00:00 sau ngày hạn) là chốt trạm, chuyển sang trạm kế
       var sd=passed?snapAt(c.cut):latest;
       var vals={}; G.depts.forEach(function(d){ vals[d.k]=sd&&snaps[sd]?(snaps[sd][d.k]||0):0; });
       var center=passed?G.depts.reduce(function(s,d){return s+vals[d.k];},0):cRev;
